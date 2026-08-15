@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Font preview — RETRO PARADOX ARCADE</title>
+  <link rel="stylesheet" href="../styles/reset.css">
+  <link rel="stylesheet" href="../styles/palette.css">
+  <link rel="stylesheet" href="../styles/pixel-ui.css">
+  <style>
+    body {
+      background: var(--c-bg-deep);
+      color: var(--c-gray-light);
+      font-family: var(--font-mono);
+      padding: 24px;
+    }
+
+    h1 {
+      color: var(--c-white);
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    p.hint {
+      color: var(--c-gray-mid);
+      font-size: 11px;
+      margin-bottom: 24px;
+    }
+
+    section {
+      margin-bottom: 40px;
+    }
+
+    h2 {
+      color: var(--c-white);
+      font-size: 14px;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+      border-bottom: 2px solid var(--c-gray-dark);
+      padding-bottom: 6px;
+    }
+
+    .glyph-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 4px;
+    }
+
+    .glyph-cell {
+      background: var(--c-bg-panel);
+      box-shadow: 0 0 0 2px var(--c-black);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .glyph-cell canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .glyph-cell .label {
+      font-size: 9px;
+      color: var(--c-gray-mid);
+      text-align: center;
+      word-break: break-all;
+    }
+
+    canvas.pangram-canvas {
+      image-rendering: pixelated;
+      box-shadow: 0 0 0 2px var(--c-black);
+    }
+
+    .count {
+      color: var(--c-yellow);
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>RETRO PARADOX ARCADE — Font preview</h1>
+  <p class="hint">Заглушка отсутствующего глифа — «▒». Если он виден ниже (кроме собственной ячейки ▒), это дефект набора.</p>
+
+  <section id="section-pangrams">
+    <h2>Панграммы и тестовые строки</h2>
+    <canvas id="pangram-canvas" class="pangram-canvas" width="620" height="420"></canvas>
+  </section>
+
+  <section id="section-small">
+    <h2>Кегль small (5×7), все глифы</h2>
+    <div class="count" id="count-small"></div>
+    <div class="glyph-grid" id="grid-small"></div>
+  </section>
+
+  <section id="section-normal">
+    <h2>Кегль normal (7×7), все глифы</h2>
+    <div class="count" id="count-normal"></div>
+    <div class="glyph-grid" id="grid-normal"></div>
+  </section>
+
+  <section id="section-big">
+    <h2>Кегль big (normal ×2, целочисленно) — образец</h2>
+    <canvas id="big-canvas" class="pangram-canvas" width="500" height="60"></canvas>
+  </section>
+
+  <section id="section-colors">
+    <h2>Одна строка разными цветами палитры</h2>
+    <canvas id="colors-canvas" class="pangram-canvas" width="620" height="220"></canvas>
+  </section>
+
+  <script type="module">
+    import { initFont, drawText, measureText } from '../src/gfx/bitmap-font.js';
+    import { GLYPHS_5x7, GLYPHS_7x7, CYRILLIC_ALIASES } from '../src/gfx/glyphs.js';
+    import { C } from '../src/gfx/palette.js';
+
+    initFont();
+
+    // ---- Панграммы ----
+    const pangramCtx = document.getElementById('pangram-canvas').getContext('2d');
+    pangramCtx.imageSmoothingEnabled = false;
+    const pangramLines = [
+      { text: 'ЧТО ГОВОРЯТ РЕЗУЛЬТАТЫ ТУРНИРА', size: 'normal', color: C.WHITE },
+      { text: 'THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG', size: 'small', color: C.GRAY_LIGHT },
+      { text: 'СЪЕШЬ ЖЕ ЕЩЁ ЭТИХ МЯГКИХ ФРАНЦУЗСКИХ БУЛОК', size: 'normal', color: C.CYAN },
+      { text: '0123456789 ≈ ≥ ≤ ≠ ∑ √ π δ ε α → ⟹ ± × ÷', size: 'small', color: C.YELLOW },
+      { text: 'ВЕРОЯТНОСТЬ: 31.18 % ← ЭТО ОТВЕТ', size: 'normal', color: C.GREEN_LIGHT },
+    ];
+    let py = 16;
+    for (const line of pangramLines) {
+      drawText(pangramCtx, line.text, 8, py, { size: line.size, color: line.color });
+      py += measureText(line.text, line.size).height + 14;
+    }
+
+    // ---- Таблицы глифов ----
+    function renderGlyphTable(gridEl, countEl, glyphSet, sizeId, aliasesInto) {
+      const chars = Object.keys(glyphSet);
+      const aliasChars = aliasesInto ? Object.keys(CYRILLIC_ALIASES) : [];
+      countEl.textContent = `${chars.length} собственных начертаний + ${aliasChars.length} алиасов = ${chars.length + aliasChars.length} символов`;
+
+      const allChars = [...chars, ...aliasChars];
+      for (const ch of allChars) {
+        const cell = document.createElement('div');
+        cell.className = 'glyph-cell';
+
+        const canvas = document.createElement('canvas');
+        const w = sizeId === 'small' ? 5 : 7;
+        canvas.width = w;
+        canvas.height = 7;
+        canvas.style.width = `${w * 8}px`;
+        canvas.style.height = `${7 * 8}px`;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        drawText(ctx, ch, 0, 0, { size: sizeId, color: C.WHITE });
+
+        const label = document.createElement('div');
+        label.className = 'label';
+        label.textContent = `${ch} U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`;
+
+        cell.append(canvas, label);
+        gridEl.appendChild(cell);
+      }
+    }
+
+    renderGlyphTable(document.getElementById('grid-small'), document.getElementById('count-small'), GLYPHS_5x7, 'small', true);
+    renderGlyphTable(document.getElementById('grid-normal'), document.getElementById('count-normal'), GLYPHS_7x7, 'normal', true);
+
+    // ---- Big-кегль ----
+    const bigCtx = document.getElementById('big-canvas').getContext('2d');
+    bigCtx.imageSmoothingEnabled = false;
+    drawText(bigCtx, '31.18%', 4, 4, { size: 'big', color: C.YELLOW });
+
+    // ---- Разные цвета ----
+    const colorsCtx = document.getElementById('colors-canvas').getContext('2d');
+    colorsCtx.imageSmoothingEnabled = false;
+    const sampleColors = [C.WHITE, C.GRAY_LIGHT, C.YELLOW, C.GREEN_LIGHT, C.GREEN, C.RED_LIGHT, C.CYAN, C.BLUE_LIGHT, C.ORANGE, C.TAN];
+    let cy = 12;
+    for (const color of sampleColors) {
+      drawText(colorsCtx, 'RETRO PARADOX ARCADE', 8, cy, { size: 'small', color });
+      cy += 20;
+    }
+
+    // Отладка в консоли: measureText('ВЕРОЯТНОСТЬ', 'small')
+    console.log("[font-preview] measureText('ВЕРОЯТНОСТЬ', 'small') =", measureText('ВЕРОЯТНОСТЬ', 'small'));
+  </script>
+</body>
+</html>

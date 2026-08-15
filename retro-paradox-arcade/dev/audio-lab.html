@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audio lab — RETRO PARADOX ARCADE</title>
+  <link rel="stylesheet" href="../styles/reset.css">
+  <link rel="stylesheet" href="../styles/palette.css">
+  <link rel="stylesheet" href="../styles/pixel-ui.css">
+  <style>
+    body {
+      background: var(--c-bg-deep);
+      color: var(--c-gray-light);
+      font-family: var(--font-mono);
+      padding: 24px;
+    }
+
+    h1 {
+      color: var(--c-white);
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    p.hint {
+      color: var(--c-gray-mid);
+      font-size: 11px;
+      margin-bottom: 24px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+      max-width: 900px;
+    }
+
+    #status {
+      margin-top: 20px;
+      font-size: 11px;
+      color: var(--c-cyan);
+    }
+  </style>
+</head>
+<body>
+  <h1>RETRO PARADOX ARCADE — Audio lab</h1>
+  <p class="hint">
+    AudioContext создаётся лениво при первом клике — до этого счётчик ниже
+    показывает «не создан». Мастер-громкость 0.25, максимум 4 голоса одновременно.
+  </p>
+
+  <div class="grid" id="buttons"></div>
+  <div id="status">AudioContext: не создан</div>
+
+  <script type="module">
+    import { createButton } from '../src/ui/controls.js';
+    import { createAudio, SOUND_IDS } from '../src/core/audio.js';
+
+    const audio = createAudio();
+    const statusEl = document.getElementById('status');
+    const buttonsEl = document.getElementById('buttons');
+
+    for (const id of SOUND_IDS) {
+      createButton(buttonsEl, {
+        label: id.toUpperCase(),
+        onClick: () => {
+          audio.unlock();
+          audio.setMuted(false);
+          audio.play(id);
+          statusEl.textContent = `AudioContext: активен. Последний звук: ${id}`;
+        },
+      });
+    }
+  </script>
+</body>
+</html>
