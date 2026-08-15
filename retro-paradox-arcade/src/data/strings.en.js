@@ -91,6 +91,49 @@ export default {
   'prisoners.strategy.cycle-random-start.name': 'Cycle from random start',
   'prisoners.strategy.cycle-random-start.desc': "Same chain-following, but starting from a random box instead of your own. If the chain closes early, jump to a random unopened box. Following a chain isn't enough — without the right start, this performs worse than picking boxes at random.",
 
+  // ---- prisoners.panel.* ----
+  'prisoners.panel.mode': 'MODE',
+  'prisoners.panel.mode.single': 'SINGLE RUN',
+  'prisoners.panel.mode.montecarlo': 'MONTE CARLO',
+  'prisoners.panel.mode.duel': 'STRATEGY DUEL',
+  'prisoners.panel.params': 'PARAMETERS',
+  'prisoners.panel.n': 'N PRISONERS',
+  'prisoners.panel.k': 'K OPENINGS',
+  'prisoners.panel.k-auto': 'AUTO',
+  'prisoners.panel.display': 'DISPLAY',
+  'prisoners.panel.show-numbers': 'SHOW NUMBERS',
+  'prisoners.panel.skip-prisoner': 'PRISONER',
+
+  // ---- prisoners.desc.* (strategy description block) ----
+  'prisoners.desc.proven': 'PROVEN',
+  'prisoners.desc.empirical': 'NO CLOSED-FORM FORMULA — MEASURED BY SIMULATION',
+  'prisoners.desc.empirical-short': 'SIMULATION ONLY',
+  'prisoners.desc.estimate': 'ESTIMATE — EXACT VALUE VIA MONTE CARLO MODE',
+  'prisoners.desc.estimate-short': 'ESTIMATE',
+
+  // ---- prisoners.hud.* ----
+  'prisoners.hud.prisoner': 'PRISONER',
+  'prisoners.hud.opened': 'OPENED',
+  'prisoners.hud.chain': 'CHAIN',
+  'prisoners.hud.in-box': 'IN BOX',
+  'prisoners.hud.survived': 'SURVIVED',
+  'prisoners.hud.failed': 'FAILED',
+  'prisoners.hud.theory': 'THEORY',
+  'prisoners.hud.max-cycle': 'MAX CYCLE',
+
+  // ---- prisoners.result.* (result banner) ----
+  'prisoners.result.success': '✓ EVERYONE SURVIVED!',
+  'prisoners.result.fail': '✗ EVERYONE EXECUTED',
+  'prisoners.result.strategy': 'STRATEGY',
+  'prisoners.result.again': '↺ AGAIN',
+  'prisoners.result.new-seed': '🎲 NEW SEED',
+  'prisoners.result.run-montecarlo': '📊 RUN 100,000 TIMES',
+
+  // ---- prisoners.hint.* (onboarding) ----
+  'prisoners.hint.play': 'PRESS PLAY. WATCH HOW MANY BOXES EACH PRISONER OPENS',
+  'prisoners.hint.montecarlo': 'UNLUCKY? TRY MONTE CARLO MODE — IT SHOWS HOW OFTEN THIS STRATEGY WORKS',
+  'prisoners.hint.cyclic': 'THAT WAS EXPECTED. SWITCH THE STRATEGY TO CYCLE FOLLOWING AND COMPARE',
+
   // ---- error.* ----
   'error.payoff.order': 'T > R > P > S ORDER VIOLATED',
   'error.payoff.convexity': '2R > T + S VIOLATED',

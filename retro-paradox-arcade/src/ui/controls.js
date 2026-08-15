@@ -61,6 +61,17 @@ export function createSlider(container, { label, min, max, step = 1, value, onCh
     setDisabled(disabled) {
       input.disabled = disabled;
     },
+    /** Меняет диапазон уже созданного слайдера (напр. K зависит от текущего N). */
+    setRange(newMin, newMax) {
+      input.min = String(newMin);
+      input.max = String(newMax);
+      const clamped = Math.max(newMin, Math.min(newMax, Number(input.value)));
+      if (clamped !== Number(input.value)) {
+        input.value = String(clamped);
+        valueEl.textContent = fmt(clamped);
+        last = clamped;
+      }
+    },
     destroy() {
       wrap.remove();
     },

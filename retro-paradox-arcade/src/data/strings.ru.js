@@ -91,6 +91,49 @@ export default {
   'prisoners.strategy.cycle-random-start.name': 'Циклическая со случайного старта',
   'prisoners.strategy.cycle-random-start.desc': 'Цепочка, но старт случайный, а не со своего ящика. Замкнётся раньше — прыжок на случайную неоткрытую коробку. Следовать по цепочке недостаточно: без правильного старта результат хуже случайного перебора.',
 
+  // ---- prisoners.panel.* ----
+  'prisoners.panel.mode': 'РЕЖИМ',
+  'prisoners.panel.mode.single': 'ОДИН ПРОГОН',
+  'prisoners.panel.mode.montecarlo': 'МОНТЕ-КАРЛО',
+  'prisoners.panel.mode.duel': 'ДУЭЛЬ СТРАТЕГИЙ',
+  'prisoners.panel.params': 'ПАРАМЕТРЫ',
+  'prisoners.panel.n': 'N ЗАКЛЮЧЁННЫХ',
+  'prisoners.panel.k': 'K ОТКРЫТИЙ',
+  'prisoners.panel.k-auto': 'АВТО',
+  'prisoners.panel.display': 'ОТОБРАЖЕНИЕ',
+  'prisoners.panel.show-numbers': 'ПОКАЗАТЬ НОМЕРА',
+  'prisoners.panel.skip-prisoner': 'ЗАКЛЮЧЁННЫЙ',
+
+  // ---- prisoners.desc.* (блок описания стратегии) ----
+  'prisoners.desc.proven': 'ДОКАЗАНО',
+  'prisoners.desc.empirical': 'НЕТ ЗАМКНУТОЙ ФОРМУЛЫ — ИЗМЕРЯЕТСЯ СИМУЛЯЦИЕЙ',
+  'prisoners.desc.empirical-short': 'ТОЛЬКО СИМУЛЯЦИЯ',
+  'prisoners.desc.estimate': 'ОЦЕНКА, ТОЧНОЕ ЗНАЧЕНИЕ — В РЕЖИМЕ МОНТЕ-КАРЛО',
+  'prisoners.desc.estimate-short': 'ОЦЕНКА',
+
+  // ---- prisoners.hud.* ----
+  'prisoners.hud.prisoner': 'ЗАКЛЮЧЁННЫЙ',
+  'prisoners.hud.opened': 'ОТКРЫТО',
+  'prisoners.hud.chain': 'ЦЕПОЧКА',
+  'prisoners.hud.in-box': 'В ЯЩИКЕ',
+  'prisoners.hud.survived': 'СПАСЛОСЬ',
+  'prisoners.hud.failed': 'ПРОВАЛОВ',
+  'prisoners.hud.theory': 'ТЕОРИЯ',
+  'prisoners.hud.max-cycle': 'МАКС. ЦИКЛ',
+
+  // ---- prisoners.result.* (итоговая плашка) ----
+  'prisoners.result.success': '✓ ВСЕ СПАСЛИСЬ!',
+  'prisoners.result.fail': '✗ ВСЕ КАЗНЕНЫ',
+  'prisoners.result.strategy': 'СТРАТЕГИЯ',
+  'prisoners.result.again': '↺ ЕЩЁ РАЗ',
+  'prisoners.result.new-seed': '🎲 НОВЫЙ SEED',
+  'prisoners.result.run-montecarlo': '📊 ПРОГНАТЬ 100 000 РАЗ',
+
+  // ---- prisoners.hint.* (онбординг) ----
+  'prisoners.hint.play': 'НАЖМИТЕ ИГРАТЬ. ОБРАТИТЕ ВНИМАНИЕ, СКОЛЬКО ЯЩИКОВ ОТКРЫВАЕТ КАЖДЫЙ ЗАКЛЮЧЁННЫЙ',
+  'prisoners.hint.montecarlo': 'НЕ ПОВЕЗЛО? ПОПРОБУЙТЕ РЕЖИМ МОНТЕ-КАРЛО — ОН ПОКАЖЕТ, КАК ЧАСТО ЭТА СТРАТЕГИЯ СРАБАТЫВАЕТ',
+  'prisoners.hint.cyclic': 'ЭТО ОЖИДАЕМО. ПЕРЕКЛЮЧИТЕ СТРАТЕГИЮ НА ЦИКЛИЧЕСКУЮ И СРАВНИТЕ',
+
   // ---- error.* ----
   'error.payoff.order': 'НАРУШЕНО УСЛОВИЕ T > R > P > S',
   'error.payoff.convexity': 'НАРУШЕНО УСЛОВИЕ 2R > T + S',

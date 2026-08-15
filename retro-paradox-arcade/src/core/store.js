@@ -13,13 +13,16 @@ export const DEFAULT_STATE = {
   pN: 100,
   pK: 50,
   pKAuto: true,
-  pStrategy: 'cycle-following',
+  // Дефолт — наивная: пользователь должен сначала увидеть провал наивного
+  // подхода, а не готовый ответ (docs/stages/STAGE_10.md, goal.md).
+  pStrategy: 'random-naive',
   pStrategyB: 'random-naive',
   pSeed: '1337',
   pSpeed: 1,
   pMode: 'single',
   pRuns: 10000,
   pShowCycles: false,
+  pShowNumbers: true,
 
   // теория игр
   gPayoff: { T: 5, R: 3, P: 1, S: 0 },
