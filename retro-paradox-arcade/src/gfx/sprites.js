@@ -46,27 +46,30 @@ export function initSprites() {
  * @param {string} id
  * @param {number} x
  * @param {number} y
- * @param {{frame?: number, flipX?: boolean, flipY?: boolean}} [opts]
+ * @param {{frame?: number, flipX?: boolean, flipY?: boolean, w?: number, h?: number}} [opts]
+ *   w/h — целевой размер в логических пикселях; по умолчанию натуральный размер спрайта.
+ *   Нужно для сетки узников: она масштабируется под произвольное N, а спрайты ящиков
+ *   заданы фиксированно 24×24 (docs/stages/STAGE_09.md).
  */
 export function drawSprite(ctx, id, x, y, opts = {}) {
   const sprite = compiled.get(id);
   if (!sprite) return;
 
-  const { frame = 0, flipX = false, flipY = false } = opts;
+  const { frame = 0, flipX = false, flipY = false, w = sprite.w, h = sprite.h } = opts;
   const canvas = sprite.frames[frame % sprite.frames.length];
 
   if (!flipX && !flipY) {
-    ctx.drawImage(canvas, x, y);
+    ctx.drawImage(canvas, x, y, w, h);
     return;
   }
 
   ctx.save();
   ctx.translate(
-    x + (flipX ? sprite.w : 0),
-    y + (flipY ? sprite.h : 0)
+    x + (flipX ? w : 0),
+    y + (flipY ? h : 0)
   );
   ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
-  ctx.drawImage(canvas, 0, 0);
+  ctx.drawImage(canvas, 0, 0, w, h);
   ctx.restore();
 }
 
