@@ -4,7 +4,7 @@
 // внешние изменения (хоткеи, сброс) — экран лишь читает store и не обязан
 // знать о деталях виджетов.
 
-import { createSlider, createSelect, createToggle, createSeedInput } from '../ui/controls.js';
+import { createSlider, createSelect, createToggle, createSeedInput, createSegmented } from '../ui/controls.js';
 import { STRATEGIES, getStrategy } from './strategies/index.js';
 import { formatProbability, isExactFormula } from '../core/math-utils.js';
 
@@ -12,6 +12,13 @@ const N_MIN = 10;
 const N_MAX = 200;
 const N_STEP = 2;
 const SPEED_OPTIONS = [0.25, 0.5, 1, 2, 4, 8, 16];
+// Дефолт 10⁵ — docs/stages/STAGE_11.md, docs/03_ui_ux_screens.md §5.2.
+const RUNS_OPTIONS = [
+  { value: 1000, label: '10³' },
+  { value: 10000, label: '10⁴' },
+  { value: 100000, label: '10⁵' },
+  { value: 1000000, label: '10⁶' },
+];
 
 function clampK(k, n) {
   return Math.max(1, Math.min(n, k));
@@ -179,8 +186,25 @@ export function createPanel(container, ctx) {
     onChange: (v) => store.set('pShowNumbers', v),
   });
 
+  const runsSection = section('common.runs');
+  const runsControl = createSegmented(runsSection, {
+    label: t('common.runs'),
+    options: RUNS_OPTIONS.map((o) => ({ value: String(o.value), label: o.label })),
+    value: String(store.get('pRuns')),
+    onChange: (v) => store.set('pRuns', Number(v)),
+  });
+
+  // Скорость/тумблеры показа — только для «Одного прогона»; «Прогонов» —
+  // только для Монте-Карло (docs/03_ui_ux_screens.md §2.2).
+  function updateModeVisibility(mode) {
+    const isSingle = mode === 'single';
+    speedControl.el.style.display = isSingle ? '' : 'none';
+    displaySection.style.display = isSingle ? '' : 'none';
+    runsSection.style.display = mode === 'montecarlo' ? '' : 'none';
+  }
+
   const unsubs = [
-    store.subscribe('pMode', (v) => modeControl.setValue(v)),
+    store.subscribe('pMode', (v) => { modeControl.setValue(v); updateModeVisibility(v); }),
     store.subscribe('pStrategy', (v) => { strategyControl.setValue(v); updateDescription(); }),
     store.subscribe('pN', (v) => { nControl.setValue(v); kControl.setRange(1, v); updateDescription(); }),
     store.subscribe('pK', (v) => { kControl.setValue(v); updateDescription(); }),
@@ -189,15 +213,17 @@ export function createPanel(container, ctx) {
     store.subscribe('pSpeed', (v) => speedControl.setValue(String(v))),
     store.subscribe('pShowCycles', (v) => cyclesControl.setValue(v)),
     store.subscribe('pShowNumbers', (v) => numbersControl.setValue(v)),
+    store.subscribe('pRuns', (v) => runsControl.setValue(String(v))),
   ];
 
   updateDescription();
+  updateModeVisibility(store.get('pMode'));
 
   return {
     setDisabled(disabled) {
       // Блокируются только параметры, требующие пересборки трассы — тумблеры
       // показа и режим применяются «на лету» (docs/03_ui_ux_screens.md §6).
-      for (const c of [strategyControl, nControl, kAutoControl, kControl, seedControl]) {
+      for (const c of [strategyControl, nControl, kAutoControl, kControl, seedControl, runsControl]) {
         c.setDisabled(disabled);
       }
     },
@@ -217,6 +243,7 @@ export function createPanel(container, ctx) {
       speedControl.refreshLabels(t('common.speed'));
       cyclesControl.refreshLabels(t('common.show-cycles'));
       numbersControl.refreshLabels(t('prisoners.panel.show-numbers'));
+      runsControl.refreshLabels(t('common.runs'));
       updateDescription();
     },
     destroy() {

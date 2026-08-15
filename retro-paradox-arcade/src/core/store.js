@@ -20,7 +20,8 @@ export const DEFAULT_STATE = {
   pSeed: '1337',
   pSpeed: 1,
   pMode: 'single',
-  pRuns: 10000,
+  // Дефолт 10⁵ — docs/stages/STAGE_11.md, docs/03_ui_ux_screens.md §5.2.
+  pRuns: 100000,
   pShowCycles: false,
   pShowNumbers: true,
 

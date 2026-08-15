@@ -143,6 +143,100 @@ export function createSelect(container, { label, options, value, onChange } = {}
 }
 
 /**
+ * Ряд кнопок-вкладок, из которых активна ровно одна (`Скорость`, `Прогонов`
+ * и т. п. — docs/03_ui_ux_screens.md §5.2). Стрелки ←/→ переключают фокус
+ * и значение одновременно (паттерн ARIA `radiogroup`).
+ * @param {HTMLElement} container
+ * @param {{label?: string, options: Array<{value: string, label: string}|string>,
+ *          value: string, onChange?: (v: string) => void}} opts
+ */
+export function createSegmented(container, { label, options, value, onChange } = {}) {
+  const wrap = document.createElement('div');
+  wrap.className = 'control control--segmented';
+
+  const normalized = options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
+  let current = value;
+  const buttons = [];
+
+  const group = document.createElement('div');
+  group.className = 'pixel-tabs';
+  group.setAttribute('role', 'radiogroup');
+  if (label) group.setAttribute('aria-label', label);
+
+  function applyActive() {
+    buttons.forEach((btn, i) => {
+      const active = normalized[i].value === current;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-checked', String(active));
+      btn.tabIndex = active ? 0 : -1;
+    });
+  }
+
+  function selectByIndex(i) {
+    const opt = normalized[i];
+    if (opt.value === current) return;
+    current = opt.value;
+    applyActive();
+    onChange?.(current);
+  }
+
+  normalized.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pixel-tab';
+    btn.textContent = opt.label;
+    btn.setAttribute('role', 'radio');
+    btn.addEventListener('click', () => selectByIndex(i));
+    btn.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const dir = e.key === 'ArrowRight' ? 1 : -1;
+      const nextIndex = (i + dir + normalized.length) % normalized.length;
+      selectByIndex(nextIndex);
+      buttons[nextIndex].focus();
+    });
+    group.appendChild(btn);
+    buttons.push(btn);
+  });
+  applyActive();
+
+  const labelEl = label ? makeLabel(label) : null;
+  if (labelEl) {
+    labelEl.removeAttribute('for');
+    wrap.appendChild(labelEl);
+  }
+  wrap.appendChild(group);
+  container.appendChild(wrap);
+
+  return {
+    el: wrap,
+    setValue(v) {
+      current = v;
+      applyActive();
+    },
+    getValue() {
+      return current;
+    },
+    setDisabled(disabled) {
+      buttons.forEach((btn) => {
+        btn.disabled = disabled;
+      });
+    },
+    destroy() {
+      wrap.remove();
+    },
+    refreshLabels(text, optionLabels) {
+      if (text !== undefined && labelEl) labelEl.textContent = text;
+      if (optionLabels) {
+        buttons.forEach((btn, i) => {
+          if (optionLabels[i] !== undefined) btn.textContent = optionLabels[i];
+        });
+      }
+    },
+  };
+}
+
+/**
  * @param {HTMLElement} container
  * @param {{label?: string, value: boolean, onChange?: (v: boolean) => void}} opts
  */

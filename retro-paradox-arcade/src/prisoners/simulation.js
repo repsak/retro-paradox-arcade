@@ -122,48 +122,18 @@ export function createSilentContext(n, k, strategy) {
     sigmaBuffer: new Int32Array(n),
     composedBuffer: new Int32Array(n),
     epoch: 0,
+    // Пишется runSilentTracked() — длина максимального цикла последнего прогона.
+    lastMaxCycleLength: 0,
   };
 }
 
-/**
- * Быстрый путь без трассы — для Монте-Карло (10⁴…10⁶ прогонов).
- * Для reducibleToMaxCycle сводится к одной проверке maxCycleLength(perm) ≤ k
- * (O(n), ранний выход, ноль аллокаций) — вместо честных n×k шагов.
- * @param {ReturnType<typeof createSilentContext>} ctx
- * @param {() => number} rng
- * @returns {boolean} allSurvived
- */
-export function runSilent(ctx, rng) {
-  const { n, k, strategy, permBuffer, visitedBuffer } = ctx;
-  ctx.epoch++;
-
-  randomPermutation(n, rng, permBuffer);
-
-  if (strategy.reducibleToMaxCycle) {
-    // cycle-following и cycle-reverse сводятся к maxCycleLength(perm) — обе
-    // стратегии проходят ровно цикл, содержащий заключённого, в perm
-    // (см. cycle-following.js, cycle-reverse.js).
-    //
-    // cycle-shared-sigma — ИСКЛЮЧЕНИЕ: реальная последовательность открытий
-    // строится через σ на каждом шаге (next возвращает sigma[lastPaper]),
-    // поэтому группа успевает ⟺ maxCycleLength(perm∘σ) ≤ k, а НЕ
-    // maxCycleLength(perm) ≤ k — это две разные перестановки (см. комментарий
-    // в cycle-shared-sigma.js). σ перегенерируется на каждый прогон.
-    let effectivePerm = permBuffer;
-    if (strategy.id === 'cycle-shared-sigma') {
-      randomPermutation(n, rng, ctx.sigmaBuffer);
-      compose(permBuffer, ctx.sigmaBuffer, ctx.composedBuffer);
-      effectivePerm = ctx.composedBuffer;
-    }
-    const maxL = maxCycleLength(effectivePerm, visitedBuffer, ctx.epoch, k);
-    return maxL <= k;
-  }
-
-  // Честная посимвольная симуляция без построения трассы. У стратегий без
-  // reducibleToMaxCycle нет замкнутой формулы, поэтому prepare()/begin()
-  // неизбежно выделяют небольшие объекты на прогон — это не тот горячий
-  // путь, для которого NFR-02 требует 10⁶ прогонов за секунды (то требование
-  // закрывается именно maxCycleLength-веткой выше).
+// Честная посимвольная симуляция без построения трассы, на уже сгенерированной
+// ctx.permBuffer. У стратегий без reducibleToMaxCycle нет замкнутой формулы,
+// поэтому prepare()/begin() неизбежно выделяют небольшие объекты на прогон —
+// это не тот горячий путь, для которого NFR-02 требует 10⁶ прогонов за секунды
+// (то требование закрывается веткой maxCycleLength в runSilent/runSilentTracked).
+function honestSimulate(ctx, rng) {
+  const { n, k, strategy, permBuffer } = ctx;
   const shared = strategy.prepare(rng, n, k, permBuffer);
   for (let prisoner = 0; prisoner < n; prisoner++) {
     const run = strategy.begin(prisoner, rng, shared, k);
@@ -180,4 +150,73 @@ export function runSilent(ctx, rng) {
     if (!found) return false;
   }
   return true;
+}
+
+// cycle-following и cycle-reverse сводятся к maxCycleLength(perm) — обе
+// стратегии проходят ровно цикл, содержащий заключённого, в perm (см.
+// cycle-following.js, cycle-reverse.js).
+//
+// cycle-shared-sigma — ИСКЛЮЧЕНИЕ: реальная последовательность открытий
+// строится через σ на каждом шаге (next возвращает sigma[lastPaper]), поэтому
+// группа успевает ⟺ maxCycleLength(perm∘σ) ≤ k, а НЕ maxCycleLength(perm) ≤ k —
+// это две разные перестановки (см. комментарий в cycle-shared-sigma.js).
+// σ перегенерируется на каждый прогон.
+function effectiveCyclePerm(ctx, rng) {
+  const { strategy, permBuffer } = ctx;
+  if (strategy.id !== 'cycle-shared-sigma') return permBuffer;
+  randomPermutation(ctx.n, rng, ctx.sigmaBuffer);
+  compose(permBuffer, ctx.sigmaBuffer, ctx.composedBuffer);
+  return ctx.composedBuffer;
+}
+
+/**
+ * Быстрый путь без трассы — для Монте-Карло (10⁴…10⁶ прогонов).
+ * Для reducibleToMaxCycle сводится к одной проверке maxCycleLength(perm) ≤ k
+ * (O(n), ранний выход, ноль аллокаций) — вместо честных n×k шагов.
+ * @param {ReturnType<typeof createSilentContext>} ctx
+ * @param {() => number} rng
+ * @returns {boolean} allSurvived
+ */
+export function runSilent(ctx, rng) {
+  const { n, k, strategy, visitedBuffer } = ctx;
+  ctx.epoch++;
+  randomPermutation(n, rng, ctx.permBuffer);
+
+  if (strategy.reducibleToMaxCycle) {
+    const effectivePerm = effectiveCyclePerm(ctx, rng);
+    const maxL = maxCycleLength(effectivePerm, visitedBuffer, ctx.epoch, k);
+    return maxL <= k;
+  }
+
+  return honestSimulate(ctx, rng);
+}
+
+/**
+ * Как runSilent, но дополнительно сохраняет в ctx.lastMaxCycleLength точную
+ * длину максимального цикла (без раннего выхода) — нужна гистограмме
+ * Монте-Карло (STAGE_11), которая заполняется для всех стратегий.
+ *
+ * Для reducibleToMaxCycle это то самое значение, что решает успех/провал —
+ * гистограмма и итог совпадают побитово. Для честных стратегий записывается
+ * длина цикла «сырой» перестановки: она статистически равномерна независимо
+ * от стратегии, поэтому гистограмма информативна, даже когда сама стратегия
+ * не сводится к maxCycleLength (docs/01_architecture.md §2.2).
+ * @param {ReturnType<typeof createSilentContext>} ctx
+ * @param {() => number} rng
+ * @returns {boolean} allSurvived
+ */
+export function runSilentTracked(ctx, rng) {
+  const { n, k, strategy, visitedBuffer } = ctx;
+  ctx.epoch++;
+  randomPermutation(n, rng, ctx.permBuffer);
+
+  if (strategy.reducibleToMaxCycle) {
+    const effectivePerm = effectiveCyclePerm(ctx, rng);
+    const maxL = maxCycleLength(effectivePerm, visitedBuffer, ctx.epoch);
+    ctx.lastMaxCycleLength = maxL;
+    return maxL <= k;
+  }
+
+  ctx.lastMaxCycleLength = maxCycleLength(ctx.permBuffer, visitedBuffer, ctx.epoch);
+  return honestSimulate(ctx, rng);
 }

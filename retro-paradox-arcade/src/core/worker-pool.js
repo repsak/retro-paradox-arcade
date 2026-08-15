@@ -9,6 +9,7 @@ export function createWorkerTask(workerUrl, { onProgress, onDone, onError } = {}
   let worker = null;
   let running = false;
   let fallbackHandle = null;
+  let usingFallback = false;
 
   function handleMessage(msg) {
     if (!msg) return;
@@ -18,6 +19,7 @@ export function createWorkerTask(workerUrl, { onProgress, onDone, onError } = {}
   }
 
   async function runFallback(payload) {
+    usingFallback = true;
     try {
       const mod = await import(/* @vite-ignore */ workerUrl);
       if (typeof mod.runInMainThread !== 'function') {
@@ -37,6 +39,7 @@ export function createWorkerTask(workerUrl, { onProgress, onDone, onError } = {}
   async function start(payload) {
     if (running) return;
     running = true;
+    usingFallback = false;
 
     let createdWorker = null;
     try {
@@ -75,6 +78,9 @@ export function createWorkerTask(workerUrl, { onProgress, onDone, onError } = {}
     cancel,
     get running() {
       return running;
+    },
+    get usingFallback() {
+      return usingFallback;
     },
   };
 }

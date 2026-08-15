@@ -134,6 +134,21 @@ export default {
   'prisoners.hint.montecarlo': 'НЕ ПОВЕЗЛО? ПОПРОБУЙТЕ РЕЖИМ МОНТЕ-КАРЛО — ОН ПОКАЖЕТ, КАК ЧАСТО ЭТА СТРАТЕГИЯ СРАБАТЫВАЕТ',
   'prisoners.hint.cyclic': 'ЭТО ОЖИДАЕМО. ПЕРЕКЛЮЧИТЕ СТРАТЕГИЮ НА ЦИКЛИЧЕСКУЮ И СРАВНИТЕ',
 
+  // ---- prisoners.mc.* (режим Монте-Карло, STAGE_11) ----
+  'prisoners.mc.start': 'ЗАПУСТИТЬ',
+  'prisoners.mc.stop': 'СТОП',
+  'prisoners.mc.successes': 'УСПЕХОВ',
+  'prisoners.mc.empirical': 'ЭМПИРИКА',
+  'prisoners.mc.time': 'ВРЕМЯ',
+  'prisoners.mc.ms': 'МС',
+  'prisoners.mc.within': 'В ПРЕДЕЛАХ',
+  'prisoners.mc.outside': 'ВНЕ',
+  'prisoners.mc.delta-line': '{delta} П.П. ({status} 3σ = {sigma3} П.П.) {mark}',
+  'prisoners.mc.no-theory': 'ТЕОРИИ НЕТ — ТОЛЬКО СИМУЛЯЦИЯ',
+  'prisoners.mc.cancelled': 'ПРЕРВАНО НА {n} ПРОГОНАХ',
+  'prisoners.mc.eta': '~{n} С',
+  'prisoners.mc.eta-warning': 'ЭТО ЗАЙМЁТ ОКОЛО {n} С',
+
   // ---- error.* ----
   'error.payoff.order': 'НАРУШЕНО УСЛОВИЕ T > R > P > S',
   'error.payoff.convexity': 'НАРУШЕНО УСЛОВИЕ 2R > T + S',

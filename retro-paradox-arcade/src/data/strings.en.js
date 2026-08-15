@@ -134,6 +134,21 @@ export default {
   'prisoners.hint.montecarlo': 'UNLUCKY? TRY MONTE CARLO MODE — IT SHOWS HOW OFTEN THIS STRATEGY WORKS',
   'prisoners.hint.cyclic': 'THAT WAS EXPECTED. SWITCH THE STRATEGY TO CYCLE FOLLOWING AND COMPARE',
 
+  // ---- prisoners.mc.* (Monte Carlo mode, STAGE_11) ----
+  'prisoners.mc.start': 'START',
+  'prisoners.mc.stop': 'STOP',
+  'prisoners.mc.successes': 'SUCCESSES',
+  'prisoners.mc.empirical': 'EMPIRICAL',
+  'prisoners.mc.time': 'TIME',
+  'prisoners.mc.ms': 'MS',
+  'prisoners.mc.within': 'WITHIN',
+  'prisoners.mc.outside': 'OUTSIDE',
+  'prisoners.mc.delta-line': '{delta} P.P. ({status} 3σ = {sigma3} P.P.) {mark}',
+  'prisoners.mc.no-theory': 'NO THEORY — SIMULATION ONLY',
+  'prisoners.mc.cancelled': 'CANCELLED AT {n} RUNS',
+  'prisoners.mc.eta': '~{n} S',
+  'prisoners.mc.eta-warning': 'THIS WILL TAKE ABOUT {n} S',
+
   // ---- error.* ----
   'error.payoff.order': 'T > R > P > S ORDER VIOLATED',
   'error.payoff.convexity': '2R > T + S VIOLATED',
