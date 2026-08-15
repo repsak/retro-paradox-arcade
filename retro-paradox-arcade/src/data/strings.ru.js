@@ -91,6 +91,14 @@ export default {
   'prisoners.strategy.cycle-random-start.name': 'Циклическая со случайного старта',
   'prisoners.strategy.cycle-random-start.desc': 'Цепочка, но старт случайный, а не со своего ящика. Замкнётся раньше — прыжок на случайную неоткрытую коробку. Следовать по цепочке недостаточно: без правильного старта результат хуже случайного перебора.',
 
+  // Короткие подписи для горизонтальной диаграммы сравнения (docs/stages/STAGE_12.md)
+  'prisoners.strategy.random-naive.short': 'СЛУЧАЙНАЯ',
+  'prisoners.strategy.fixed-half.short': 'ФИКС. ПОЛОВИНА',
+  'prisoners.strategy.cycle-following.short': 'ЦИКЛИЧЕСКАЯ',
+  'prisoners.strategy.cycle-reverse.short': 'ОБРАТНАЯ ЦИКЛ.',
+  'prisoners.strategy.cycle-shared-sigma.short': 'С ОБЩЕЙ σ',
+  'prisoners.strategy.cycle-random-start.short': 'СО СЛУЧ. СТАРТА',
+
   // ---- prisoners.panel.* ----
   'prisoners.panel.mode': 'РЕЖИМ',
   'prisoners.panel.mode.single': 'ОДИН ПРОГОН',
@@ -148,6 +156,22 @@ export default {
   'prisoners.mc.cancelled': 'ПРЕРВАНО НА {n} ПРОГОНАХ',
   'prisoners.mc.eta': '~{n} С',
   'prisoners.mc.eta-warning': 'ЭТО ЗАЙМЁТ ОКОЛО {n} С',
+
+  // ---- prisoners.mc.chart.*: графики Монте-Карло (STAGE_12) ----
+  'prisoners.mc.tab.convergence': 'СХОДИМОСТЬ',
+  'prisoners.mc.tab.histogram': 'ГИСТОГРАММА',
+  'prisoners.mc.tab.compare': 'СРАВНЕНИЕ',
+  'prisoners.mc.chart.no-data': 'ЗАПУСТИТЕ МОНТЕ-КАРЛО',
+  'prisoners.mc.chart.no-theory-line': 'ТЕОРЕТИЧЕСКОГО ЗНАЧЕНИЯ НЕТ',
+  'prisoners.mc.chart.off-scale': 'ТЕОРИЯ: {p}, ВНЕ ШКАЛЫ',
+  'prisoners.mc.chart.success': 'УСПЕХ',
+  'prisoners.mc.chart.fail': 'ПРОВАЛ',
+  'prisoners.mc.chart.hover-length': 'ДЛИНА {l}: {count} ({pct})',
+  'prisoners.mc.chart.compare-title': 'ДОЛЯ УСПЕШНЫХ ПРОГОНОВ ({runs} ПРОГОНОВ)',
+  'prisoners.mc.compare': 'СРАВНИТЬ',
+  'prisoners.mc.compare-progress': 'СТРАТЕГИЯ {i} ИЗ {n}',
+  'prisoners.mc.compare-table.ratio': 'ОТНОШЕНИЕ К ЦИКЛ.',
+  'prisoners.mc.compare-naive-note': 'ДЛЯ СЛУЧАЙНОЙ СТРАТЕГИИ ОЖИДАЕМОЕ ЧИСЛО ПРОГОНОВ ДО ПЕРВОГО УСПЕХА ≈ {n}',
 
   // ---- error.* ----
   'error.payoff.order': 'НАРУШЕНО УСЛОВИЕ T > R > P > S',

@@ -7,14 +7,16 @@ import { runSingle, createSilentContext, runSilentTracked } from './simulation.j
 import { createRoomView } from './view.js';
 import { createPanel } from './panel.js';
 import { drawHud } from './hud.js';
-import { getStrategy } from './strategies/index.js';
-import { createButton } from '../ui/controls.js';
+import { getStrategy, STRATEGIES } from './strategies/index.js';
+import { createButton, createSegmented } from '../ui/controls.js';
 import { createMonteCarloRunner } from './montecarlo.js';
+import { createCompareRunner } from './compare.js';
 import { hashSeed, makeRng } from '../core/rng.js';
-import { binomialSigma, formatInt, formatProbability } from '../core/math-utils.js';
+import { binomialSigma, formatInt, formatProbability, formatScientific } from '../core/math-utils.js';
 import { C } from '../gfx/palette.js';
 import { text } from '../gfx/draw.js';
 import * as hotkeys from '../ui/hotkeys.js';
+import { drawChartsPanel, hitTestHistogram, TABS } from './charts-panel.js';
 
 // Свыше этой прикидки длительности (мс) перед запуском Монте-Карло
 // показывается предупреждение с возможностью отменить (docs/stages/STAGE_11.md).
@@ -76,8 +78,26 @@ let mcCancelledNote = null;
 // 'idle' | 'warning' | 'running' | 'done'
 let mcState = 'idle';
 let mcPendingConfig = null;
+// 'single' | 'compare' — какой запуск подтверждает/отменяет предупреждение ETA
+let mcPendingKind = 'single';
 let mcCurrentConfig = null;
 let mcLastResult = null;
+
+// ---- Графики Монте-Карло (docs/stages/STAGE_12.md) ----
+let mcTab = 'convergence'; // 'convergence' | 'histogram' | 'compare'
+let mcTabControl = null;
+let hoverBinIndex = null;
+
+// ---- Сравнение стратегий ----
+let cmpRunner = null;
+// 'idle' | 'warning' | 'running' | 'done'
+let cmpState = 'idle';
+let cmpProgress = null;
+let cmpResults = null;
+let cmpResultEl = null;
+let cmpResultTitleEl = null;
+let cmpTableEl = null;
+let cmpNoteEl = null;
 
 function t(key, params) {
   return ctxRef?.i18n?.t(key, params) ?? key;
@@ -225,20 +245,44 @@ function drawSoonStub() {
   });
 }
 
-function drawMonteCarloStub() {
-  screen.clear(C.BG_DARK);
-  text(screen.ctx, t('common.montecarlo'), screen.width / 2, screen.height / 2 - 10, {
-    size: 'big', color: C.CYAN, align: 'center',
-  });
-  const strategy = getStrategy(ctxRef.store.get('pStrategy'));
-  text(screen.ctx, t(strategy.nameKey), screen.width / 2, screen.height / 2 + 14, {
-    size: 'small', color: C.GRAY_LIGHT, align: 'center',
-  });
+function mcCanvasConfig() {
+  return { n: ctxRef.store.get('pN'), k: ctxRef.store.get('pK'), runs: ctxRef.store.get('pRuns') };
+}
+
+/** Перерисовывает выбранную вкладку графиков режима Монте-Карло на холсте. */
+function renderMcCanvas() {
+  if (!screen || !ctxRef) return;
+  const config = mcCanvasConfig();
+  let data;
+  if (mcTab === 'histogram') {
+    data = { config, result: mcLastResult, hoverIndex: hoverBinIndex };
+  } else if (mcTab === 'compare') {
+    data = { config, results: cmpResults, progress: cmpState === 'running' ? cmpProgress : null };
+  } else {
+    data = { config, result: mcLastResult };
+  }
+  drawChartsPanel(screen.ctx, screen.width, screen.height, t, mcTab, data);
+}
+
+function onCanvasMouseMove(e) {
+  if (!screen || mcTab !== 'histogram' || ctxRef.store.get('pMode') !== 'montecarlo') return;
+  const { x, y } = screen.toLogical(e.clientX, e.clientY);
+  const n = ctxRef.store.get('pN');
+  const index = hitTestHistogram(screen.width, screen.height, n, x, y);
+  if (index === hoverBinIndex) return;
+  hoverBinIndex = index;
+  renderMcCanvas();
+}
+
+function onCanvasMouseLeave() {
+  if (hoverBinIndex === null) return;
+  hoverBinIndex = null;
+  if (mcTab === 'histogram') renderMcCanvas();
 }
 
 // ---------------------------------------------------------------------------
-// Монте-Карло: панель справа (запуск/стоп/прогресс/результат), холст занят
-// статичной заглушкой drawMonteCarloStub() — графики появляются в STAGE_12.
+// Монте-Карло: панель справа (вкладки/запуск/стоп/прогресс/результат), холст
+// показывает графики выбранной вкладки (docs/stages/STAGE_12.md).
 // ---------------------------------------------------------------------------
 
 function mcConfig() {
@@ -286,6 +330,17 @@ function buildMcPanel(container) {
   wrap.className = 'pixel-panel prisoners-mc';
   container.appendChild(wrap);
 
+  mcTabControl = createSegmented(wrap, {
+    options: TABS.map((id) => ({ value: id, label: t(`prisoners.mc.tab.${id}`) })),
+    value: mcTab,
+    onChange: (v) => {
+      mcTab = v;
+      mcStartBtn?.refreshLabels(t(v === 'compare' ? 'prisoners.mc.compare' : 'prisoners.mc.start'));
+      syncMcUI();
+      renderMcCanvas();
+    },
+  });
+
   const actions = document.createElement('div');
   actions.className = 'prisoners-mc__actions';
   wrap.appendChild(actions);
@@ -303,11 +358,19 @@ function buildMcPanel(container) {
   mcWarningEl.appendChild(warningActions);
   mcWarningConfirmBtn = createButton(warningActions, {
     label: t('common.confirm'),
-    onClick: () => { hideMcWarning(); runMc(mcPendingConfig); },
+    onClick: () => {
+      hideMcWarning();
+      if (mcPendingKind === 'compare') runCompare(mcPendingConfig); else runMc(mcPendingConfig);
+    },
   });
   mcWarningCancelBtn = createButton(warningActions, {
     label: t('common.cancel'),
-    onClick: () => { hideMcWarning(); mcState = 'idle'; panel?.setDisabled(false); syncMcUI(); },
+    onClick: () => {
+      hideMcWarning();
+      if (mcPendingKind === 'compare') cmpState = 'idle'; else mcState = 'idle';
+      panel?.setDisabled(false);
+      syncMcUI();
+    },
   });
 
   mcProgressEl = document.createElement('div');
@@ -347,19 +410,81 @@ function buildMcPanel(container) {
   mcCancelledNote.hidden = true;
   mcResultEl.appendChild(mcCancelledNote);
 
+  cmpResultEl = document.createElement('div');
+  cmpResultEl.className = 'prisoners-mc__result';
+  cmpResultEl.hidden = true;
+  wrap.appendChild(cmpResultEl);
+  cmpResultTitleEl = document.createElement('div');
+  cmpResultTitleEl.className = 'pixel-panel__title';
+  cmpResultTitleEl.textContent = t('common.results');
+  cmpResultEl.appendChild(cmpResultTitleEl);
+  cmpTableEl = document.createElement('div');
+  cmpTableEl.className = 'prisoners-cmp__table';
+  cmpResultEl.appendChild(cmpTableEl);
+  cmpNoteEl = document.createElement('div');
+  cmpNoteEl.className = 'prisoners-mc__cancelled';
+  cmpNoteEl.hidden = true;
+  cmpResultEl.appendChild(cmpNoteEl);
+
   return wrap;
+}
+
+function cmpRow(container, cells, isHeader) {
+  const row = document.createElement('div');
+  row.className = isHeader ? 'prisoners-cmp__row prisoners-cmp__row--header' : 'prisoners-cmp__row';
+  for (const cellText of cells) {
+    const cell = document.createElement('span');
+    cell.textContent = cellText;
+    row.appendChild(cell);
+  }
+  container.appendChild(row);
+}
+
+function renderCmpResult(results) {
+  cmpTableEl.innerHTML = '';
+  cmpRow(cmpTableEl, [
+    t('common.strategy'), t('prisoners.mc.empirical'), t('prisoners.hud.theory'), t('prisoners.mc.compare-table.ratio'),
+  ], true);
+
+  const cyclicResult = results.find((r) => getStrategy(r.strategyId).reducibleToMaxCycle);
+  const cyclicP = cyclicResult ? cyclicResult.empiricalP : 0;
+  let naiveExpectedRuns = null;
+
+  for (const r of results) {
+    const strategy = getStrategy(r.strategyId);
+    const empirical = formatProbability(r.empiricalP);
+    const theory = r.theoreticalP === null ? t('prisoners.mc.no-theory') : formatProbability(r.theoreticalP);
+    const ratio = cyclicP > 0 ? `${(r.empiricalP / cyclicP).toFixed(2)}×` : '—';
+    cmpRow(cmpTableEl, [t(strategy.nameKey), empirical, theory, ratio]);
+    if (strategy.id === 'random-naive' && r.theoreticalP > 0) naiveExpectedRuns = 1 / r.theoreticalP;
+  }
+
+  cmpNoteEl.hidden = naiveExpectedRuns === null;
+  if (naiveExpectedRuns !== null) {
+    cmpNoteEl.textContent = t('prisoners.mc.compare-naive-note', { n: formatScientific(naiveExpectedRuns) });
+  }
+}
+
+function anyMcBusy() {
+  return mcState === 'running' || mcState === 'warning' || cmpState === 'running' || cmpState === 'warning';
 }
 
 function syncMcUI() {
   if (!mcStartBtn) return;
-  const running = mcState === 'running';
-  const warning = mcState === 'warning';
-  mcStartBtn.setDisabled(running || warning);
-  mcStopBtn.setDisabled(!running);
+  const singleRunning = mcState === 'running';
+  const cmpRunning = cmpState === 'running';
+  const warning = mcState === 'warning' || cmpState === 'warning';
+  const isCompareTab = mcTab === 'compare';
+  const running = isCompareTab ? cmpRunning : singleRunning;
+  const done = isCompareTab ? cmpState === 'done' : mcState === 'done';
+
+  mcStartBtn.setDisabled(anyMcBusy());
+  mcStopBtn.setDisabled(!(singleRunning || cmpRunning));
   mcWarningEl.hidden = !warning;
-  mcProgressEl.style.display = running || mcState === 'done' ? '' : 'none';
-  mcFallbackNoteEl.hidden = !(mcRunner?.usingFallback && (running || mcState === 'done'));
-  mcResultEl.hidden = mcState !== 'done';
+  mcProgressEl.style.display = running || done ? '' : 'none';
+  mcFallbackNoteEl.hidden = !(!isCompareTab && mcRunner?.usingFallback && (singleRunning || mcState === 'done'));
+  mcResultEl.hidden = !(!isCompareTab && mcState === 'done');
+  cmpResultEl.hidden = !(isCompareTab && cmpState === 'done');
 }
 
 function renderMcProgress(value, totalRuns) {
@@ -373,6 +498,16 @@ function renderMcProgress(value, totalRuns) {
     etaText = `   ${t('prisoners.mc.eta', { n: Math.ceil((remaining * rate) / 1000) })}`;
   }
   mcProgressText.textContent = `${formatInt(value.done)} / ${formatInt(totalRuns)}${etaText}`;
+}
+
+function renderCmpProgress(value) {
+  const withinRun = value.runs > 0 ? value.done / value.runs : 0;
+  const ratio = value.total > 0 ? Math.min(1, (value.index + withinRun) / value.total) : 0;
+  mcProgressFill.style.width = `${Math.round(ratio * 100)}%`;
+
+  const strategyName = t(getStrategy(value.strategyId).nameKey);
+  const progressLabel = t('prisoners.mc.compare-progress', { i: value.index + 1, n: value.total });
+  mcProgressText.textContent = `${progressLabel} · ${strategyName} · ${formatInt(value.done)} / ${formatInt(value.runs)}`;
 }
 
 function renderMcResult(result) {
@@ -427,27 +562,42 @@ function runMc(config) {
   mcCancelledNote.hidden = true;
   renderMcProgress({ done: 0, successes: 0, elapsedMs: 0 }, config.runs);
   syncMcUI();
+  if (mcTab !== 'compare') renderMcCanvas();
   mcRunner.start(config);
 }
 
+function runCompare(config) {
+  cmpState = 'running';
+  cmpResults = null;
+  cmpProgress = null;
+  panel?.setDisabled(true);
+  renderCmpProgress({ index: 0, total: STRATEGIES.length, strategyId: STRATEGIES[0].id, done: 0, runs: config.runs });
+  syncMcUI();
+  if (mcTab === 'compare') renderMcCanvas();
+  cmpRunner.start(config);
+}
+
 function startMcClicked() {
-  if (mcState === 'running' || mcState === 'warning') return;
+  if (anyMcBusy()) return;
   const config = mcConfig();
-  const etaMs = estimateEtaMs(config);
+  const isCompare = mcTab === 'compare';
+  const etaMs = estimateEtaMs(config) * (isCompare ? STRATEGIES.length : 1);
   if (etaMs > MC_WARN_THRESHOLD_MS) {
     mcPendingConfig = config;
-    mcState = 'warning';
+    mcPendingKind = isCompare ? 'compare' : 'single';
+    if (isCompare) cmpState = 'warning'; else mcState = 'warning';
     mcWarningText.textContent = t('prisoners.mc.eta-warning', { n: Math.ceil(etaMs / 1000) });
     panel?.setDisabled(true);
     syncMcUI();
     return;
   }
-  runMc(config);
+  if (isCompare) runCompare(config); else runMc(config);
 }
 
 function stopMcClicked() {
-  if (mcState !== 'running') return;
-  mcRunner.cancel(); // синхронно вызывает onMcDone с частичным результатом
+  // Оба .cancel() синхронно вызывают onDone с частичным/итоговым результатом.
+  if (mcState === 'running') mcRunner.cancel();
+  if (cmpState === 'running') cmpRunner.cancel();
 }
 
 function onMcProgress(value) {
@@ -465,6 +615,7 @@ function onMcDone(result) {
   );
   renderMcResult(result);
   syncMcUI();
+  if (mcTab !== 'compare') renderMcCanvas();
 }
 
 function onMcError(message) {
@@ -474,13 +625,45 @@ function onMcError(message) {
   syncMcUI();
 }
 
+function onCmpProgress(value) {
+  if (cmpState !== 'running') return;
+  const strategyChanged = !cmpProgress || cmpProgress.index !== value.index;
+  cmpProgress = value;
+  renderCmpProgress(value);
+  if (mcTab === 'compare' && strategyChanged) renderMcCanvas();
+}
+
+function onCmpDone(results) {
+  cmpState = 'done';
+  cmpResults = results;
+  cmpProgress = null;
+  panel?.setDisabled(false);
+  renderCmpResult(results);
+  syncMcUI();
+  if (mcTab === 'compare') renderMcCanvas();
+}
+
+function onCmpError(message) {
+  cmpState = 'idle';
+  panel?.setDisabled(false);
+  mcProgressText.textContent = message;
+  syncMcUI();
+}
+
 function resetMcUI() {
   if (mcRunner?.running) mcRunner.cancel();
+  if (cmpRunner?.running) cmpRunner.cancel();
   mcState = 'idle';
+  cmpState = 'idle';
   mcPendingConfig = null;
+  mcPendingKind = 'single';
   mcCurrentConfig = null;
   mcLastResult = null;
+  cmpProgress = null;
+  cmpResults = null;
+  hoverBinIndex = null;
   if (mcResultEl) mcResultEl.hidden = true;
+  if (cmpResultEl) cmpResultEl.hidden = true;
   syncMcUI();
 }
 
@@ -496,8 +679,8 @@ function rebuild() {
     for (const btn of [playBtn, pauseBtn, stepBtn, skipBtn, endBtn]) btn?.setDisabled(true);
 
     if (mode === 'montecarlo') {
-      drawMonteCarloStub();
-      panel?.setDisabled(mcState === 'running' || mcState === 'warning');
+      renderMcCanvas();
+      panel?.setDisabled(anyMcBusy());
     } else {
       drawSoonStub();
       panel?.setDisabled(false);
@@ -582,6 +765,14 @@ export function mount(container, ctx) {
     onDone: onMcDone,
     onError: onMcError,
   });
+  cmpRunner = createCompareRunner({
+    onProgress: onCmpProgress,
+    onDone: onCmpDone,
+    onError: onCmpError,
+  });
+
+  canvas.addEventListener('mousemove', onCanvasMouseMove);
+  canvas.addEventListener('mouseleave', onCanvasMouseLeave);
 
   scheduler = new Scheduler({
     onStep: (index) => {
@@ -633,10 +824,16 @@ export function unmount() {
   panel?.destroy();
   panel = null;
 
+  canvas?.removeEventListener('mousemove', onCanvasMouseMove);
+  canvas?.removeEventListener('mouseleave', onCanvasMouseLeave);
+
   mcRunner?.cancel();
   mcRunner = null;
+  cmpRunner?.cancel();
+  cmpRunner = null;
   mcPanelEl?.remove();
   mcPanelEl = null;
+  mcTabControl = null;
   mcStartBtn = null;
   mcStopBtn = null;
   mcWarningEl = null;
@@ -657,8 +854,19 @@ export function unmount() {
   mcCancelledNote = null;
   mcState = 'idle';
   mcPendingConfig = null;
+  mcPendingKind = 'single';
   mcCurrentConfig = null;
   mcLastResult = null;
+  mcTab = 'convergence';
+  hoverBinIndex = null;
+
+  cmpState = 'idle';
+  cmpProgress = null;
+  cmpResults = null;
+  cmpResultEl = null;
+  cmpResultTitleEl = null;
+  cmpTableEl = null;
+  cmpNoteEl = null;
 
   hintEl?.remove();
   hintEl = null;
@@ -680,7 +888,7 @@ function redraw() {
   if (!screen) return;
   const mode = ctxRef.store.get('pMode');
   if (mode === 'montecarlo') {
-    drawMonteCarloStub();
+    renderMcCanvas();
     return;
   }
   if (mode !== 'single') {
@@ -704,13 +912,16 @@ export function onLangChange() {
   endBtn?.refreshLabels(t('common.skip-to-end'));
   resetBtn?.refreshLabels(t('common.reset'));
 
-  mcStartBtn?.refreshLabels(t('prisoners.mc.start'));
+  mcTabControl?.refreshLabels(undefined, TABS.map((id) => t(`prisoners.mc.tab.${id}`)));
+  mcStartBtn?.refreshLabels(t(mcTab === 'compare' ? 'prisoners.mc.compare' : 'prisoners.mc.start'));
   mcStopBtn?.refreshLabels(t('prisoners.mc.stop'));
   mcWarningConfirmBtn?.refreshLabels(t('common.confirm'));
   mcWarningCancelBtn?.refreshLabels(t('common.cancel'));
   if (mcFallbackNoteEl) mcFallbackNoteEl.textContent = t('error.worker.unavailable');
   refreshMcResultLabels();
   if (mcState === 'done' && mcLastResult) renderMcResult(mcLastResult);
+  if (cmpResultTitleEl) cmpResultTitleEl.textContent = t('common.results');
+  if (cmpState === 'done' && cmpResults) renderCmpResult(cmpResults);
 
   redraw();
   if (resultEl) showResultOverlay();

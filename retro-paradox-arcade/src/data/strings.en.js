@@ -91,6 +91,14 @@ export default {
   'prisoners.strategy.cycle-random-start.name': 'Cycle from random start',
   'prisoners.strategy.cycle-random-start.desc': "Same chain-following, but starting from a random box instead of your own. If the chain closes early, jump to a random unopened box. Following a chain isn't enough — without the right start, this performs worse than picking boxes at random.",
 
+  // Short labels for the horizontal comparison chart (docs/stages/STAGE_12.md)
+  'prisoners.strategy.random-naive.short': 'RANDOM',
+  'prisoners.strategy.fixed-half.short': 'FIXED HALF',
+  'prisoners.strategy.cycle-following.short': 'CYCLIC',
+  'prisoners.strategy.cycle-reverse.short': 'REVERSE CYCLIC',
+  'prisoners.strategy.cycle-shared-sigma.short': 'SHARED σ',
+  'prisoners.strategy.cycle-random-start.short': 'RAND. START',
+
   // ---- prisoners.panel.* ----
   'prisoners.panel.mode': 'MODE',
   'prisoners.panel.mode.single': 'SINGLE RUN',
@@ -148,6 +156,22 @@ export default {
   'prisoners.mc.cancelled': 'CANCELLED AT {n} RUNS',
   'prisoners.mc.eta': '~{n} S',
   'prisoners.mc.eta-warning': 'THIS WILL TAKE ABOUT {n} S',
+
+  // ---- prisoners.mc.chart.*: Monte Carlo charts (STAGE_12) ----
+  'prisoners.mc.tab.convergence': 'CONVERGENCE',
+  'prisoners.mc.tab.histogram': 'HISTOGRAM',
+  'prisoners.mc.tab.compare': 'COMPARISON',
+  'prisoners.mc.chart.no-data': 'RUN MONTE CARLO',
+  'prisoners.mc.chart.no-theory-line': 'NO THEORETICAL VALUE',
+  'prisoners.mc.chart.off-scale': 'THEORY: {p}, OFF SCALE',
+  'prisoners.mc.chart.success': 'SUCCESS',
+  'prisoners.mc.chart.fail': 'FAIL',
+  'prisoners.mc.chart.hover-length': 'LENGTH {l}: {count} ({pct})',
+  'prisoners.mc.chart.compare-title': 'SUCCESS RATE ({runs} RUNS)',
+  'prisoners.mc.compare': 'COMPARE',
+  'prisoners.mc.compare-progress': 'STRATEGY {i} OF {n}',
+  'prisoners.mc.compare-table.ratio': 'RATIO TO CYCLIC',
+  'prisoners.mc.compare-naive-note': 'FOR THE RANDOM STRATEGY THE EXPECTED NUMBER OF RUNS TO FIRST SUCCESS ≈ {n}',
 
   // ---- error.* ----
   'error.payoff.order': 'T > R > P > S ORDER VIOLATED',

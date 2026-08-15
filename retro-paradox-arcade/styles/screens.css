@@ -256,3 +256,30 @@
   font-size: 11px;
   color: var(--c-red-light);
 }
+
+.prisoners-cmp__table {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  overflow-x: auto;
+}
+
+.prisoners-cmp__row {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr 0.8fr 0.7fr;
+  gap: 6px;
+  padding: 3px 0;
+  color: var(--c-white);
+}
+
+.prisoners-cmp__row span:not(:first-child) {
+  text-align: right;
+}
+
+.prisoners-cmp__row--header {
+  color: var(--c-gray-mid);
+  border-bottom: 1px solid var(--c-gray-dark);
+  padding-bottom: 4px;
+  margin-bottom: 2px;
+}

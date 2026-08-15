@@ -1,4 +1,4 @@
-import { rect, hline, vline, text as drawText } from './draw.js';
+import { rect, hline, vline, dither, text as drawText } from './draw.js';
 import { C, hex } from './palette.js';
 
 const AXIS_COLOR = C.GRAY_MID;
@@ -100,10 +100,11 @@ export function barChart(ctx, box, opts) {
  * @param {{series:Array<{points:Array<{x:number,y:number}>, color:number}>,
  *          xRange:[number,number], yRange:[number,number],
  *          referenceLines?:Array<{y:number,label?:string,color:number}>,
+ *          band?:{points:Array<{x:number,yLow:number,yHigh:number}>, color?:number, pattern?:number},
  *          logX?:boolean, gridStep?:number}} opts
  */
 export function lineChart(ctx, box, opts) {
-  const { series, xRange, yRange, referenceLines, logX = false, gridStep } = opts;
+  const { series, xRange, yRange, referenceLines, band, logX = false, gridStep } = opts;
   const [x0, x1] = xRange;
   const [y0, y1] = yRange;
 
@@ -142,6 +143,30 @@ export function lineChart(ctx, box, opts) {
     }
   }
 
+  // Коридор ±3σ: сужающаяся к правому краю дизерингованная полоса вокруг
+  // теоретического значения (docs/stages/STAGE_12.md). Рисуется трапециями
+  // между соседними точками band.points — до осей/опорной линии/кривых,
+  // чтобы те оставались поверх и не терялись под стипплингом.
+  if (band && band.points.length > 1) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(plotX, plotY, plotW, plotH);
+    ctx.clip();
+    for (let i = 1; i < band.points.length; i++) {
+      const p0 = band.points[i - 1];
+      const p1 = band.points[i];
+      const bx0 = Math.round(mapX(p0.x));
+      const bx1 = Math.round(mapX(p1.x));
+      const byTop = Math.round(Math.min(mapY(p0.yHigh), mapY(p1.yHigh)));
+      const byBot = Math.round(Math.max(mapY(p0.yLow), mapY(p1.yLow)));
+      dither(
+        ctx, bx0, byTop, Math.max(1, bx1 - bx0), Math.max(1, byBot - byTop),
+        band.color ?? C.GREEN, C.BG_DARK, band.pattern ?? 25
+      );
+    }
+    ctx.restore();
+  }
+
   hline(ctx, plotX, Math.round(mapY(y0)), plotW, AXIS_COLOR);
   vline(ctx, Math.round(mapX(x0)), plotY, plotH, AXIS_COLOR);
 
@@ -174,11 +199,13 @@ function superscript(n) {
  * @param {CanvasRenderingContext2D} ctx
  * @param {{x:number,y:number,w:number,h:number}} box
  * @param {{counts:number[], binLabels?:string[], cutoffIndex?:number,
- *          colorLeft?:number, colorRight?:number}} opts
+ *          colorLeft?:number, colorRight?:number,
+ *          overlayCurve?:{points:Array<{index:number,value:number}>, color?:number}}} opts
  */
 export function histogram(ctx, box, opts) {
-  const { counts, binLabels, cutoffIndex, colorLeft = C.GREEN, colorRight = C.RED } = opts;
-  const max = Math.max(...counts, 1);
+  const { counts, binLabels, cutoffIndex, colorLeft = C.GREEN, colorRight = C.RED, overlayCurve } = opts;
+  const overlayMax = overlayCurve ? Math.max(...overlayCurve.points.map((p) => p.value), 0) : 0;
+  const max = Math.max(...counts, overlayMax, 1);
   const n = counts.length;
   const axisY = box.y + box.h - 12;
   const slot = box.w / n;
@@ -196,6 +223,22 @@ export function histogram(ctx, box, opts) {
   if (cutoffIndex !== undefined && cutoffIndex >= 0 && cutoffIndex <= n) {
     const cx = Math.round(box.x + cutoffIndex * slot);
     vline(ctx, cx, box.y, box.h - 12, C.ORANGE);
+  }
+
+  // Теоретическая кривая 1/l поверх правого хвоста — визуальная проверка
+  // формулы (docs/08_math_prisoners.md, шаг 7; docs/stages/STAGE_12.md).
+  if (overlayCurve && overlayCurve.points.length > 1) {
+    const color = overlayCurve.color ?? C.YELLOW;
+    const pts = overlayCurve.points;
+    for (let i = 1; i < pts.length; i++) {
+      const p0 = pts[i - 1];
+      const p1 = pts[i];
+      const x0 = box.x + p0.index * slot + slot / 2;
+      const y0 = axisY - (p0.value / max) * (box.h - 16);
+      const x1 = box.x + p1.index * slot + slot / 2;
+      const y1 = axisY - (p1.value / max) * (box.h - 16);
+      plotLine(ctx, x0, y0, x1, y1, color, 1);
+    }
   }
 
   if (binLabels) {

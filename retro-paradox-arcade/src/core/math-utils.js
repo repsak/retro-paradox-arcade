@@ -58,6 +58,13 @@ export function cooperationThreshold({ T, R, P }) {
   return (T - R) / (T - P);
 }
 
+/** Мантисса × 10^показатель. 1.3e30 → «1.3 · 10³⁰». Для x = 0 вернёт «0 · 10⁰». */
+export function formatScientific(x, digits = 1, locale) {
+  const exponent = x === 0 ? 0 : Math.floor(Math.log10(Math.abs(x)));
+  const mantissa = x === 0 ? 0 : x / Math.pow(10, exponent);
+  return `${formatNumber(mantissa, digits, locale)} · 10${toSuperscript(exponent)}`;
+}
+
 /**
  * Человекочитаемая вероятность.
  * 0.311828 → «31.183 %»; 7.89e-31 → «7.89 · 10⁻³¹» (порог научной нотации — 1e-4).
@@ -65,9 +72,7 @@ export function cooperationThreshold({ T, R, P }) {
  */
 export function formatProbability(p, digits = 3, locale) {
   if (p !== 0 && Math.abs(p) < 1e-4) {
-    const exponent = Math.floor(Math.log10(Math.abs(p)));
-    const mantissa = p / Math.pow(10, exponent);
-    return `${formatNumber(mantissa, Math.max(digits - 1, 0), locale)} · 10${toSuperscript(exponent)}`;
+    return formatScientific(p, Math.max(digits - 1, 0), locale);
   }
   return `${formatNumber(p * 100, digits, locale)} %`;
 }
