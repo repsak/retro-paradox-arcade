@@ -61,7 +61,7 @@ src/
     screen.js
   prisoners/       домен и экраны «100 заключённых» (пока заглушка)
     model.js         checkSuccess, cycleStrategySucceeds
-    strategies/
+    strategies/      6 стратегий (random-naive, fixed-half, cycle-*), index.js
   gametheory/      домен и экраны «Теория игр» (пока заглушка)
     strategies/
   theory/          раздел «Теория» с формулами (пока заглушка)
@@ -84,6 +84,7 @@ tests/
   i18n.test.js         полнота словарей, плейсхолдеры, createI18n
   scheduler.test.js    play/pause/step/seek/speed, независимость от скорости
   permutation.test.js  биекция, χ² равномерности, циклы, инверсия, сопряжение
+  prisoners-strategies.test.js  все 6 стратегий: лимиты, вероятности, χ²
 ```
 
 Полная документация — в `../docs/` и `../tech_spec.md`.
@@ -97,4 +98,5 @@ tests/
 - [x] STAGE_04 — рендер-слой и планировщик
 - [x] STAGE_05 — хаб и роутер
 - [x] STAGE_06 — домен: перестановки и циклы
-- [ ] STAGE_07…22 — см. `../docs/roadmap.md`
+- [x] STAGE_07 — стратегии заключённых
+- [ ] STAGE_08…22 — см. `../docs/roadmap.md`

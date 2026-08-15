@@ -77,6 +77,20 @@ export default {
   'hub.nav.hint': 'NAVIGATE: ARROWS / MOUSE. ENTER - SELECT',
   'hub.hint.server': 'RUN VIA A LOCAL SERVER',
 
+  // ---- prisoners.strategy.* ----
+  'prisoners.strategy.random-naive.name': 'Random',
+  'prisoners.strategy.random-naive.desc': "Everyone opens 50 random boxes. Your personal odds are 50%. But everyone must get lucky at once: (1/2)^100 is about 1 chance in 1.3·10^30.",
+  'prisoners.strategy.fixed-half.name': 'Fixed half',
+  'prisoners.strategy.fixed-half.desc': "Everyone opens the same boxes 0…49. Those boxes hold exactly 50 numbers — so at least 50 people can never find theirs. P = 0, always, no matter the arrangement.",
+  'prisoners.strategy.cycle-following.name': 'Cycle following',
+  'prisoners.strategy.cycle-following.desc': "Start at the box with your own number. Inside is someone else's number — go to that box next. You're walking a closed chain, and the last box in it holds your own number. Everyone survives if no chain is longer than 50 — a 31.18% chance.",
+  'prisoners.strategy.cycle-reverse.name': 'Reverse cycle',
+  'prisoners.strategy.cycle-reverse.desc': "Same solution, walked in the opposite direction. The set of cycles doesn't depend on which way you traverse them — the odds are identical: 31.18%.",
+  'prisoners.strategy.cycle-shared-sigma.name': 'Cycle with shared σ',
+  'prisoners.strategy.cycle-shared-sigma.desc': "Boxes are pre-relabeled by a shared permutation σ — everyone starts at box σ(i). Relabeling doesn't change the cycle structure, so the odds stay the same: 31.18%. What matters isn't the specific starting number, only that it's tied to your own.",
+  'prisoners.strategy.cycle-random-start.name': 'Cycle from random start',
+  'prisoners.strategy.cycle-random-start.desc': "Same chain-following, but starting from a random box instead of your own. If the chain closes early, jump to a random unopened box. Following a chain isn't enough — without the right start, this performs worse than picking boxes at random.",
+
   // ---- error.* ----
   'error.payoff.order': 'T > R > P > S ORDER VIOLATED',
   'error.payoff.convexity': '2R > T + S VIOLATED',
