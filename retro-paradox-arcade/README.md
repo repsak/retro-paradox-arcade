@@ -61,6 +61,7 @@ src/
     screen.js
   prisoners/       домен и экраны «100 заключённых» (пока заглушка)
     model.js         checkSuccess, cycleStrategySucceeds
+    simulation.js    runSingle (полная трасса), runSilent (быстрый Монте-Карло путь)
     strategies/      6 стратегий (random-naive, fixed-half, cycle-*), index.js
   gametheory/      домен и экраны «Теория игр» (пока заглушка)
     strategies/
@@ -85,6 +86,7 @@ tests/
   scheduler.test.js    play/pause/step/seek/speed, независимость от скорости
   permutation.test.js  биекция, χ² равномерности, циклы, инверсия, сопряжение
   prisoners-strategies.test.js  все 6 стратегий: лимиты, вероятности, χ²
+  prisoners-simulation.test.js  структура трассы, быстрый путь = полный путь, NFR-02
 ```
 
 Полная документация — в `../docs/` и `../tech_spec.md`.
@@ -99,4 +101,5 @@ tests/
 - [x] STAGE_05 — хаб и роутер
 - [x] STAGE_06 — домен: перестановки и циклы
 - [x] STAGE_07 — стратегии заключённых
-- [ ] STAGE_08…22 — см. `../docs/roadmap.md`
+- [x] STAGE_08 — движок симуляции и трасса прогона
+- [ ] STAGE_09…22 — см. `../docs/roadmap.md`
