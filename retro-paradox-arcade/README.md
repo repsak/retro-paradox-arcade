@@ -48,6 +48,7 @@ src/
     audio.js         BROWSER-ONLY: синтез 11 звуков, ленивый AudioContext
     scheduler.js     BROWSER-ONLY: play/pause/step/seek/speed, rAF-цикл
     worker-pool.js   BROWSER-ONLY: createWorkerTask с фолбэком на основной поток
+    permutation.js   randomPermutation, decomposeCycles, maxCycleLength, compose
   ui/             переиспользуемые UI-компоненты
     controls.js      фабрики контролов (слайдер, селект, чекбокс, …)
     panel.js         фабрика панели с фаской
@@ -59,6 +60,7 @@ src/
   hub/             экран-хаб (полностью на canvas)
     screen.js
   prisoners/       домен и экраны «100 заключённых» (пока заглушка)
+    model.js         checkSuccess, cycleStrategySucceeds
     strategies/
   gametheory/      домен и экраны «Теория игр» (пока заглушка)
     strategies/
@@ -81,6 +83,7 @@ tests/
   store.test.js        реактивность, Object.is, подписки
   i18n.test.js         полнота словарей, плейсхолдеры, createI18n
   scheduler.test.js    play/pause/step/seek/speed, независимость от скорости
+  permutation.test.js  биекция, χ² равномерности, циклы, инверсия, сопряжение
 ```
 
 Полная документация — в `../docs/` и `../tech_spec.md`.
@@ -93,4 +96,5 @@ tests/
 - [x] STAGE_03 — ядро приложения
 - [x] STAGE_04 — рендер-слой и планировщик
 - [x] STAGE_05 — хаб и роутер
-- [ ] STAGE_06…22 — см. `../docs/roadmap.md`
+- [x] STAGE_06 — домен: перестановки и циклы
+- [ ] STAGE_07…22 — см. `../docs/roadmap.md`
