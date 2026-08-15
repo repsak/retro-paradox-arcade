@@ -40,6 +40,17 @@ export class Screen {
     this._ctx.fillRect(0, 0, this._logicalWidth, this._logicalHeight);
   }
 
+  /** Клиентские координаты мыши → логические пиксели канваса. */
+  toLogical(clientX, clientY) {
+    const rect = this._canvas.getBoundingClientRect();
+    const scaleX = this._logicalWidth / rect.width;
+    const scaleY = this._logicalHeight / rect.height;
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY,
+    };
+  }
+
   resize() {
     const container = this._canvas.parentElement;
     const containerW = container ? container.clientWidth : this._logicalWidth;
@@ -71,5 +82,10 @@ export class Screen {
       this._resizeScheduled = false;
       this.resize();
     });
+  }
+
+  /** Снимает внутренний resize-листенер. Обязателен к вызову из unmount() экрана. */
+  destroy() {
+    window.removeEventListener('resize', this._onResize);
   }
 }

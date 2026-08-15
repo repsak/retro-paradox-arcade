@@ -47,6 +47,35 @@ export default {
   'common.show-cycles': 'SHOW CYCLES',
   'common.of': 'OF',
   'common.opened': 'OPENED: {k} / {K}',
+  'common.soon': 'SOON',
+
+  // ---- common.hotkeys.* (hotkeys help panel) ----
+  'common.hotkeys.title': 'HOTKEYS',
+  'common.hotkeys.nav': 'HUB / PRISONERS / GAME THEORY / THEORY',
+  'common.hotkeys.playpause': 'PLAY / PAUSE',
+  'common.hotkeys.step': 'STEP',
+  'common.hotkeys.skip': 'SKIP PRISONER / 10 ROUNDS',
+  'common.hotkeys.end': 'SKIP TO END',
+  'common.hotkeys.reset': 'RESET',
+  'common.hotkeys.newseed': 'NEW SEED + RESTART',
+  'common.hotkeys.cycles': 'SHOW CYCLES',
+  'common.hotkeys.mute': 'MUTE',
+  'common.hotkeys.help': 'THIS HELP',
+  'common.hotkeys.close': 'CLOSE (ESC OR CLICK OUTSIDE)',
+
+  // ---- hub.* ----
+  'hub.title': 'RETRO PARADOX ARCADE',
+  'hub.subtitle': 'SELECT CARTRIDGE',
+  'hub.card.prisoners.name': 'PRISONERS',
+  'hub.card.prisoners.title': '100 PRISONERS',
+  'hub.card.prisoners.hook': '1 IN 10³⁰ CHANCE OR 31%?',
+  'hub.card.gametheory.name': 'GAMES',
+  'hub.card.gametheory.title': 'GAME THEORY',
+  'hub.card.gametheory.hook': '16-BOT TOURNAMENT. WHO WINS?',
+  'hub.card.theory.title': 'THEORY AND MATH',
+  'hub.card.theory.hook': 'FORMULAS DERIVED STEP BY STEP',
+  'hub.nav.hint': 'NAVIGATE: ARROWS / MOUSE. ENTER - SELECT',
+  'hub.hint.server': 'RUN VIA A LOCAL SERVER',
 
   // ---- error.* ----
   'error.payoff.order': 'T > R > P > S ORDER VIOLATED',

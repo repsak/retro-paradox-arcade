@@ -1,0 +1,52 @@
+/* Роутер, оверлей справки, состояние навигации — DOM-хром вокруг canvas-экранов. */
+
+.screen-error-banner {
+  background: var(--c-red-dark);
+  color: var(--c-red-light);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-align: center;
+  padding: 8px 16px;
+  box-shadow: 0 0 0 2px var(--c-black);
+}
+
+.pixel-btn--active-nav {
+  background: var(--c-yellow);
+  color: var(--c-bg-deep);
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-white),
+    inset -2px -2px 0 0 var(--c-yellow-dark),
+    0 0 0 2px var(--c-black);
+}
+
+.pixel-btn--active-nav:hover {
+  background: var(--c-yellow);
+}
+
+.help-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 11, 19, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.help-overlay__panel {
+  min-width: 320px;
+  max-width: 90vw;
+  max-height: 85vh;
+  overflow: auto;
+}
+
+.help-overlay__panel .pixel-table {
+  white-space: nowrap;
+}
+
+.help-overlay__key {
+  color: var(--c-yellow);
+  font-weight: bold;
+  padding-right: 16px;
+}

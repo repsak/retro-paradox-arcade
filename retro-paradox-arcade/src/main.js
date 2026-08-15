@@ -1,18 +1,21 @@
-import { Screen } from './gfx/screen.js';
-import { rect, text } from './gfx/draw.js';
-import { initFont } from './gfx/bitmap-font.js';
-import { C } from './gfx/palette.js';
 import { loadSettings, saveSettings } from './core/storage.js';
 import { createI18n } from './core/i18n.js';
 import { createStore, DEFAULT_STATE } from './core/store.js';
 import { createEventBus } from './core/eventbus.js';
 import { createAudio } from './core/audio.js';
 import { createButton } from './ui/controls.js';
+import { createRouter } from './ui/router.js';
+import * as hotkeys from './ui/hotkeys.js';
+import * as helpOverlay from './ui/help-overlay.js';
 import ru from './data/strings.ru.js';
 import en from './data/strings.en.js';
 
+import hubScreen from './hub/screen.js';
+import prisonersScreen from './prisoners/screen.js';
+import gametheoryScreen from './gametheory/screen.js';
+import theoryScreen from './theory/screen.js';
+
 // Порядок инициализации — docs/01_architecture.md §10.
-// Шаги 7-8 (регистрация экранов в роутере) появятся в STAGE_05.
 
 // 1. Настройки из localStorage
 const settings = loadSettings();
@@ -31,6 +34,8 @@ const bus = createEventBus();
 const audio = createAudio();
 audio.setMuted(!store.get('sound'));
 
+const ctx = { store, i18n, bus, audio, settings };
+
 // 6. Сохранение настроек с debounce 300 мс
 let saveTimer = null;
 store.subscribeAll(() => {
@@ -40,9 +45,68 @@ store.subscribeAll(() => {
   }, 300);
 });
 
-// ---- Шапка: переключатели языка и звука ----
+// 7. Регистрация экранов в роутере
+const screens = {
+  hub: hubScreen,
+  prisoners: prisonersScreen,
+  gametheory: gametheoryScreen,
+  theory: theoryScreen,
+};
+
+// 8. router.go(hash || 'hub') выполняется внутри createRouter при инициализации
+const router = createRouter({
+  container: document.getElementById('app'),
+  screens,
+  store,
+  defaultScreen: 'hub',
+  ctx,
+});
+
+bus.on('nav:go', ({ id, params }) => router.go(id, params));
+
+// 9. Resize — throttle через rAF, доставляется активному экрану
+window.addEventListener('resize', () => {
+  requestAnimationFrame(() => {
+    screens[router.current]?.onResize?.();
+  });
+});
+
+// 10. Глобальные горячие клавиши
+hotkeys.install();
+hotkeys.register({
+  '1': () => router.go('hub'),
+  '2': () => router.go('prisoners'),
+  '3': () => router.go('gametheory'),
+  '4': () => router.go('theory'),
+  '?': () => helpOverlay.toggle(i18n),
+});
+
+// ---- Шапка: навигация, язык, звук ----
 const navEl = document.getElementById('nav');
 const settingsEl = document.getElementById('settings');
+
+const NAV_ITEMS = [
+  { id: 'hub', key: 'common.hub' },
+  { id: 'prisoners', key: 'hub.card.prisoners.name' },
+  { id: 'gametheory', key: 'hub.card.gametheory.name' },
+  { id: 'theory', key: 'common.theory' },
+];
+
+const navButtons = NAV_ITEMS.map((item) => ({
+  ...item,
+  btn: createButton(navEl, {
+    label: i18n.t(item.key),
+    onClick: () => router.go(item.id),
+  }),
+}));
+
+function updateActiveNav(activeId) {
+  for (const { id: itemId, btn } of navButtons) {
+    btn.el.classList.toggle('pixel-btn--active-nav', itemId === activeId);
+  }
+}
+store.subscribe('screen', updateActiveNav);
+updateActiveNav(router.current);
 
 function langLabel() {
   return i18n.lang.toUpperCase();
@@ -52,7 +116,7 @@ function soundLabel() {
   return store.get('sound') ? i18n.t('common.sound-on') : i18n.t('common.sound-off');
 }
 
-const langBtn = createButton(navEl, {
+const langBtn = createButton(settingsEl, {
   label: langLabel(),
   onClick: () => {
     const next = i18n.lang === 'ru' ? 'en' : 'ru';
@@ -75,36 +139,8 @@ const soundBtn = createButton(settingsEl, {
 
 i18n.onChange(() => {
   document.documentElement.lang = i18n.lang;
+  for (const { key, btn } of navButtons) btn.refreshLabels(i18n.t(key));
   langBtn.refreshLabels(langLabel());
   soundBtn.refreshLabels(soundLabel());
-  requestAnimationFrame(draw);
-});
-
-// ---- Демонстрационный canvas (STAGE_00/01), теперь с текстом из шрифта ----
-initFont();
-
-const canvas = document.createElement('canvas');
-document.getElementById('app').appendChild(canvas);
-const screen = new Screen(canvas, 480, 270);
-
-function draw() {
-  screen.clear(C.BG_DARK);
-  const ctx = screen.ctx;
-  const size = 24;
-
-  rect(ctx, 0, 0, size, size, C.RED);
-  rect(ctx, screen.width - size, 0, size, size, C.GREEN);
-  rect(ctx, 0, screen.height - size, size, size, C.BLUE);
-  rect(ctx, screen.width - size, screen.height - size, size, size, C.YELLOW);
-  rect(ctx, (screen.width - size) / 2, (screen.height - size) / 2, size, size, C.WHITE);
-
-  text(ctx, i18n.t('common.hub'), screen.width / 2, screen.height - 40, {
-    size: 'small', color: C.GRAY_LIGHT, align: 'center',
-  });
-}
-
-draw();
-
-window.addEventListener('resize', () => {
-  requestAnimationFrame(draw);
+  screens[router.current]?.onLangChange?.();
 });

@@ -51,13 +51,20 @@ src/
   ui/             переиспользуемые UI-компоненты
     controls.js      фабрики контролов (слайдер, селект, чекбокс, …)
     panel.js         фабрика панели с фаской
-  prisoners/       домен и экраны «100 заключённых»
+    screen-base.js   контракт ScreenModule, assertScreenModule
+    router.js        createRouter: hash-роутинг, откат на хаб при ошибке mount()
+    hotkeys.js        глобальные горячие клавиши, игнорируют поля ввода
+    help-overlay.js   оверлей справки по «?», закрытие по Esc/клику вне
+    stub-screen.js    фабрика экрана-заглушки «СКОРО»
+  hub/             экран-хаб (полностью на canvas)
+    screen.js
+  prisoners/       домен и экраны «100 заключённых» (пока заглушка)
     strategies/
-  gametheory/      домен и экраны «Теория игр»
+  gametheory/      домен и экраны «Теория игр» (пока заглушка)
     strategies/
-  theory/          раздел «Теория» с формулами
+  theory/          раздел «Теория» с формулами (пока заглушка)
   data/            статические данные
-    strings.ru.js, strings.en.js — словари i18n (common.*, error.*)
+    strings.ru.js, strings.en.js — словари i18n (common.*, hub.*, error.*)
 dev/
   styleguide.html      демо-галерея дизайн-системы (не входит в прод)
   font-preview.html    таблица всех глифов + панграммы (не входит в прод)
@@ -85,5 +92,5 @@ tests/
 - [x] STAGE_02 — растровый шрифт
 - [x] STAGE_03 — ядро приложения
 - [x] STAGE_04 — рендер-слой и планировщик
-- [ ] STAGE_05 — хаб и роутер
+- [x] STAGE_05 — хаб и роутер
 - [ ] STAGE_06…22 — см. `../docs/roadmap.md`

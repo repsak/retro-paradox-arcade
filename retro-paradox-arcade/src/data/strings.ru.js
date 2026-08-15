@@ -47,6 +47,35 @@ export default {
   'common.show-cycles': 'ПОКАЗАТЬ ЦИКЛЫ',
   'common.of': 'ИЗ',
   'common.opened': 'ОТКРЫТО: {k} / {K}',
+  'common.soon': 'СКОРО',
+
+  // ---- common.hotkeys.* (справка по горячим клавишам) ----
+  'common.hotkeys.title': 'ГОРЯЧИЕ КЛАВИШИ',
+  'common.hotkeys.nav': 'ХАБ / УЗНИКИ / ТЕОРИЯ ИГР / ТЕОРИЯ',
+  'common.hotkeys.playpause': 'ИГРАТЬ / ПАУЗА',
+  'common.hotkeys.step': 'ШАГ',
+  'common.hotkeys.skip': 'ПРОПУСТИТЬ ЗАКЛЮЧЁННОГО / 10 РАУНДОВ',
+  'common.hotkeys.end': 'ДО КОНЦА',
+  'common.hotkeys.reset': 'СБРОС',
+  'common.hotkeys.newseed': 'НОВЫЙ SEED + ПЕРЕЗАПУСК',
+  'common.hotkeys.cycles': 'ПОКАЗАТЬ ЦИКЛЫ',
+  'common.hotkeys.mute': 'MUTE',
+  'common.hotkeys.help': 'ЭТА СПРАВКА',
+  'common.hotkeys.close': 'ЗАКРЫТЬ (ESC ИЛИ КЛИК ВНЕ ПАНЕЛИ)',
+
+  // ---- hub.* ----
+  'hub.title': 'RETRO PARADOX ARCADE',
+  'hub.subtitle': 'ВЫБЕРИТЕ КАРТРИДЖ',
+  'hub.card.prisoners.name': 'УЗНИКИ',
+  'hub.card.prisoners.title': '100 ЗАКЛЮЧЁННЫХ',
+  'hub.card.prisoners.hook': 'ШАНС 1 ИЗ 10³⁰ ИЛИ 31%?',
+  'hub.card.gametheory.name': 'ИГРЫ',
+  'hub.card.gametheory.title': 'ТЕОРИЯ ИГР',
+  'hub.card.gametheory.hook': 'ТУРНИР 16 БОТОВ. КТО ПОБЕДИТ?',
+  'hub.card.theory.title': 'ТЕОРИЯ И МАТЕМАТИКА',
+  'hub.card.theory.hook': 'ВЫВОД ФОРМУЛ ШАГ ЗА ШАГОМ',
+  'hub.nav.hint': 'НАВИГАЦИЯ: СТРЕЛКИ / МЫШЬ. ENTER - ВЫБРАТЬ',
+  'hub.hint.server': 'ЗАПУСКАЙТЕ ЧЕРЕЗ ЛОКАЛЬНЫЙ СЕРВЕР',
 
   // ---- error.* ----
   'error.payoff.order': 'НАРУШЕНО УСЛОВИЕ T > R > P > S',
