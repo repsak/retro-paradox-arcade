@@ -142,6 +142,22 @@ export default {
   'prisoners.hint.montecarlo': 'НЕ ПОВЕЗЛО? ПОПРОБУЙТЕ РЕЖИМ МОНТЕ-КАРЛО — ОН ПОКАЖЕТ, КАК ЧАСТО ЭТА СТРАТЕГИЯ СРАБАТЫВАЕТ',
   'prisoners.hint.cyclic': 'ЭТО ОЖИДАЕМО. ПЕРЕКЛЮЧИТЕ СТРАТЕГИЮ НА ЦИКЛИЧЕСКУЮ И СРАВНИТЕ',
 
+  // ---- prisoners.duel.* (режим «Дуэль стратегий», STAGE_13) ----
+  'prisoners.duel.strategy-a': 'СТРАТЕГИЯ A',
+  'prisoners.duel.strategy-b': 'СТРАТЕГИЯ B',
+  'prisoners.duel.presets': 'ПРЕСЕТЫ',
+  'prisoners.duel.preset.classic': 'КЛАССИКА',
+  'prisoners.duel.preset.equivalence': 'ЭКВИВАЛЕНТНОСТЬ',
+  'prisoners.duel.preset.trap': 'ЛОВУШКА',
+  'prisoners.duel.preset.agreement': 'ДОГОВОРЁННОСТЬ',
+  'prisoners.duel.header': 'ОДНА И ТА ЖЕ РАССТАНОВКА · ОДИН SEED · РАЗНЫЕ СТРАТЕГИИ',
+  'prisoners.duel.same-permutation': 'ОДНА И ТА ЖЕ РАССТАНОВКА',
+  'prisoners.duel.new-permutation': '🎲 ДРУГАЯ РАССТАНОВКА',
+  'prisoners.duel.pending': 'ИДЁТ ПРОГОН',
+  'prisoners.duel.result': 'ИТОГ',
+  'prisoners.duel.found': '✓ НАШЁЛ',
+  'prisoners.duel.not-found': '✗ НЕ НАШЁЛ',
+
   // ---- prisoners.mc.* (режим Монте-Карло, STAGE_11) ----
   'prisoners.mc.start': 'ЗАПУСТИТЬ',
   'prisoners.mc.stop': 'СТОП',

@@ -48,18 +48,33 @@ function textColorFor(bgColorIndex) {
 }
 
 /**
+ * `region`/`fieldSize` параметризуются ради «Дуэли стратегий» (STAGE_13):
+ * там на canvas одновременно живут два вида, каждый — в своей половине
+ * (region) с уменьшенным полем. Дефолты воспроизводят ровно то, что было
+ * до STAGE_13 — полноразмерная комната режима «Один прогон».
  * @param {import('../gfx/screen.js').Screen} screen
  * @param {ReturnType<typeof import('./simulation.js').runSingle>} trace
+ * @param {{region?: {x:number,y:number,w:number,h:number}, fieldSize?: number,
+ *          floorWidth?: number}} [options]
  */
-export function createRoomView(screen, trace) {
+export function createRoomView(screen, trace, options = {}) {
   const { n, k } = trace.config;
   const decomposition = trace.decomposition;
-  const grid = computeGrid(n);
+  const region = options.region ?? { x: 0, y: 0, w: LOGICAL_W, h: LOGICAL_H };
+  const fieldSize = options.fieldSize ?? FIELD_SIZE;
+  const roomX = region.x + ROOM_X;
+  const roomY = region.y + ROOM_Y;
+  // Ширина «пола» — тёмной подложки под комнату. У «Одного прогона» она
+  // уже поля (справа остаётся светлый фон под HUD, который рисует hud.js).
+  // У «Дуэли» под каждой панелью нужна строка статуса — там floorWidth
+  // растягивается на весь region, и пол становится фоном всей панели.
+  const floorWidth = options.floorWidth ?? (ROOM_X + fieldSize + 12);
+  const grid = computeGrid(n, { fieldSize, originX: roomX, originY: roomY });
   const allIndices = Array.from({ length: n }, (_, i) => i);
   const reducedMotion = prefersReducedMotion();
 
-  const doorX = 2;
-  const doorY = ROOM_Y + Math.floor((FIELD_SIZE - DOOR_H) / 2);
+  const doorX = region.x + 2;
+  const doorY = roomY + Math.floor((fieldSize - DOOR_H) / 2);
 
   const staticCanvas = createOffscreen(LOGICAL_W, LOGICAL_H);
   const staticCtx = staticCanvas.getContext('2d');
@@ -106,15 +121,15 @@ export function createRoomView(screen, trace) {
   }
 
   function rebuildStatic() {
-    staticCtx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
-    rect(staticCtx, 0, 0, LOGICAL_W, LOGICAL_H, C.BG_DEEP);
-    rect(staticCtx, 0, 0, ROOM_X + FIELD_SIZE + 12, LOGICAL_H, C.BG_DARK);
+    staticCtx.clearRect(region.x, region.y, region.w, region.h);
+    rect(staticCtx, region.x, region.y, region.w, region.h, C.BG_DEEP);
+    rect(staticCtx, region.x, region.y, floorWidth, region.h, C.BG_DARK);
     dither(
-      staticCtx, 0, ROOM_Y - 4, ROOM_X + FIELD_SIZE + 12, FIELD_SIZE + 8,
+      staticCtx, region.x, roomY - 4, floorWidth, fieldSize + 8,
       C.BROWN_DARK, C.BROWN, 12
     );
     sprite(staticCtx, 'door', doorX, doorY, { frame: 0, w: DOOR_W, h: DOOR_H });
-    rectOutline(staticCtx, ROOM_X - 2, ROOM_Y - 2, FIELD_SIZE + 4, FIELD_SIZE + 4, C.GRAY_DARK);
+    rectOutline(staticCtx, roomX - 2, roomY - 2, fieldSize + 4, fieldSize + 4, C.GRAY_DARK);
 
     for (const i of allIndices) {
       const { x, y } = boxPosition(grid, i);

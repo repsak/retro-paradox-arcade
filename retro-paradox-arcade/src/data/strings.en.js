@@ -142,6 +142,22 @@ export default {
   'prisoners.hint.montecarlo': 'UNLUCKY? TRY MONTE CARLO MODE — IT SHOWS HOW OFTEN THIS STRATEGY WORKS',
   'prisoners.hint.cyclic': 'THAT WAS EXPECTED. SWITCH THE STRATEGY TO CYCLE FOLLOWING AND COMPARE',
 
+  // ---- prisoners.duel.* (strategy duel mode, STAGE_13) ----
+  'prisoners.duel.strategy-a': 'STRATEGY A',
+  'prisoners.duel.strategy-b': 'STRATEGY B',
+  'prisoners.duel.presets': 'PRESETS',
+  'prisoners.duel.preset.classic': 'CLASSIC',
+  'prisoners.duel.preset.equivalence': 'EQUIVALENCE',
+  'prisoners.duel.preset.trap': 'TRAP',
+  'prisoners.duel.preset.agreement': 'AGREEMENT',
+  'prisoners.duel.header': 'SAME ARRANGEMENT · SAME SEED · DIFFERENT STRATEGIES',
+  'prisoners.duel.same-permutation': 'SAME ARRANGEMENT',
+  'prisoners.duel.new-permutation': '🎲 NEW ARRANGEMENT',
+  'prisoners.duel.pending': 'RUN IN PROGRESS',
+  'prisoners.duel.result': 'RESULT',
+  'prisoners.duel.found': '✓ FOUND',
+  'prisoners.duel.not-found': '✗ NOT FOUND',
+
   // ---- prisoners.mc.* (Monte Carlo mode, STAGE_11) ----
   'prisoners.mc.start': 'START',
   'prisoners.mc.stop': 'STOP',

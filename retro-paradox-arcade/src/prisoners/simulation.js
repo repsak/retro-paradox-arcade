@@ -28,24 +28,23 @@ import { getStrategy } from './strategies/index.js';
  */
 
 /**
- * Полный честный прогон с трассой шагов.
+ * Честный прогон на уже готовой перестановке и потоке случайности стратегии.
+ * Ядро `runSingle` — вынесено отдельно ради «Дуэли стратегий» (STAGE_13):
+ * там обе стратегии обязаны получить одну и ту же перестановку, но
+ * независимую собственную случайность, и генерировать перестановку дважды
+ * нельзя.
  * @param {PrisonerConfig} config
+ * @param {Int32Array} permutation
+ * @param {() => number} rngStrat
  * @returns {{config: PrisonerConfig, permutation: Int32Array,
  *   decomposition: import('../core/permutation.js').CycleDecomposition,
  *   steps: TraceStep[], survived: Uint8Array, allSurvived: boolean,
  *   survivorCount: number, theoreticalP: number|null, theoreticalExact: boolean}}
  */
-export function runSingle(config) {
-  const { n, k, strategyId, seed } = config;
+export function runSingleWithPermutation(config, permutation, rngStrat) {
+  const { n, k, strategyId } = config;
   const strategy = getStrategy(strategyId);
 
-  // Раздельные потоки случайности: обязательное условие для «Дуэли стратегий»
-  // (STAGE_13) — две стратегии обязаны получить одну и ту же перестановку,
-  // но независимую собственную случайность.
-  const rngPerm = makeRng(hashSeed(`${seed}:perm`));
-  const rngStrat = makeRng(hashSeed(`${seed}:strat`));
-
-  const permutation = randomPermutation(n, rngPerm);
   const decomposition = decomposeCycles(permutation);
   const shared = strategy.prepare(rngStrat, n, k, permutation);
 
@@ -100,6 +99,21 @@ export function runSingle(config) {
     theoreticalP,
     theoreticalExact,
   };
+}
+
+/**
+ * Полный честный прогон с трассой шагов: генерирует свою перестановку и
+ * поток случайности стратегии, затем делегирует в `runSingleWithPermutation`.
+ * Публичный API не меняется относительно STAGE_08/10.
+ * @param {PrisonerConfig} config
+ * @returns {ReturnType<typeof runSingleWithPermutation>}
+ */
+export function runSingle(config) {
+  const { n, seed } = config;
+  const rngPerm = makeRng(hashSeed(`${seed}:perm`));
+  const rngStrat = makeRng(hashSeed(`${seed}:strat`));
+  const permutation = randomPermutation(n, rngPerm);
+  return runSingleWithPermutation(config, permutation, rngStrat);
 }
 
 /**

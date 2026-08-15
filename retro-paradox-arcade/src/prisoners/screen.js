@@ -11,10 +11,12 @@ import { getStrategy, STRATEGIES } from './strategies/index.js';
 import { createButton, createSegmented } from '../ui/controls.js';
 import { createMonteCarloRunner } from './montecarlo.js';
 import { createCompareRunner } from './compare.js';
+import { runDuel, buildDuelSchedule } from './duel.js';
 import { hashSeed, makeRng } from '../core/rng.js';
 import { binomialSigma, formatInt, formatProbability, formatScientific } from '../core/math-utils.js';
-import { C } from '../gfx/palette.js';
-import { text } from '../gfx/draw.js';
+import { C, ROLE } from '../gfx/palette.js';
+import { text, rectOutline } from '../gfx/draw.js';
+import { LOGICAL_W, ROOM_Y } from '../gfx/layout-consts.js';
 import * as hotkeys from '../ui/hotkeys.js';
 import { drawChartsPanel, hitTestHistogram, TABS } from './charts-panel.js';
 
@@ -27,6 +29,15 @@ const STEP_DURATION_MS = 180;
 const HINT_PLAY_KEY = 'retro-paradox-arcade:prisoners-hint-play';
 const HINT_MONTECARLO_KEY = 'retro-paradox-arcade:prisoners-hint-montecarlo';
 const HINT_CYCLIC_KEY = 'retro-paradox-arcade:prisoners-hint-cyclic';
+
+// ---- Дуэль: геометрия панелей (docs/stages/STAGE_13.md) ----
+const DUEL_MARGIN = 8;
+const DUEL_GAP = 8;
+const DUEL_PANEL_Y = 12;
+const DUEL_PANEL_H = 254;
+const DUEL_PANEL_W = (LOGICAL_W - DUEL_MARGIN * 2 - DUEL_GAP) / 2;
+const DUEL_FIELD_SIZE = 140;
+const DUEL_LINE_H = 11;
 
 export const id = 'prisoners';
 
@@ -99,6 +110,14 @@ let cmpResultTitleEl = null;
 let cmpTableEl = null;
 let cmpNoteEl = null;
 
+// ---- Дуэль стратегий (docs/stages/STAGE_13.md) ----
+let duelViewA = null;
+let duelViewB = null;
+let duelTraceA = null;
+let duelTraceB = null;
+let duelSchedule = null;
+let duelResultShown = false;
+
 function t(key, params) {
   return ctxRef?.i18n?.t(key, params) ?? key;
 }
@@ -165,8 +184,13 @@ function buildHudData() {
 }
 
 function renderAll(alpha) {
-  if (!screen || !view || !scheduler) return;
-  if (ctxRef.store.get('pMode') !== 'single') return;
+  if (!screen) return;
+  const mode = ctxRef.store.get('pMode');
+  if (mode === 'duel') {
+    renderDuelFrame(clampAlphaSafe(alpha));
+    return;
+  }
+  if (!view || !scheduler || mode !== 'single') return;
   view.render(clampAlphaSafe(alpha));
   drawHud(screen.ctx, t, buildHudData());
   syncUI();
@@ -179,12 +203,15 @@ function renderAll(alpha) {
 
 function syncUI() {
   if (!scheduler) return;
+  const mode = ctxRef.store.get('pMode');
   const playing = scheduler.playing;
   const finished = scheduler.finished;
   playBtn?.setDisabled(playing || finished);
   pauseBtn?.setDisabled(!playing);
   stepBtn?.setDisabled(playing || finished);
-  skipBtn?.setDisabled(playing || finished);
+  // Пропуск заключённого реализован только для «Одного прогона» —
+  // в «Дуэли» синхронизация идёт по объединённому расписанию (STAGE_13).
+  skipBtn?.setDisabled(mode === 'duel' ? true : (playing || finished));
   endBtn?.setDisabled(playing || finished);
   panel?.setDisabled(playing);
 }
@@ -197,9 +224,21 @@ function onFinished() {
   if (trace.config.strategyId === 'random-naive') showHint(HINT_CYCLIC_KEY, 'prisoners.hint.cyclic');
 }
 
+function onDuelFinished() {
+  const bothSurvived = duelTraceA.allSurvived && duelTraceB.allSurvived;
+  ctxRef.audio?.play(bothSurvived ? 'victory' : 'defeat');
+  showResultOverlay();
+}
+
 function showResultOverlay() {
   hideResultOverlay();
   resultEl = document.createElement('div');
+  if (ctxRef.store.get('pMode') === 'duel') buildDuelResultOverlay();
+  else buildSingleResultOverlay();
+  wrap.querySelector('.prisoners-screen__canvas').appendChild(resultEl);
+}
+
+function buildSingleResultOverlay() {
   resultEl.className = `prisoners-result ${trace.allSurvived ? 'prisoners-result--success' : 'prisoners-result--fail'}`;
 
   const title = document.createElement('div');
@@ -229,8 +268,43 @@ function showResultOverlay() {
   });
   createButton(actions, { label: t('prisoners.result.run-montecarlo'), onClick: () => {} }).setDisabled(true);
   resultEl.appendChild(actions);
+}
 
-  wrap.querySelector('.prisoners-screen__canvas').appendChild(resultEl);
+// «ОДНА И ТА ЖЕ РАССТАНОВКА» обязательна в плашке — снимает подозрение,
+// что сравнение нечестное (docs/stages/STAGE_13.md).
+function buildDuelResultOverlay() {
+  const bothSurvived = duelTraceA.allSurvived && duelTraceB.allSurvived;
+  resultEl.className = `prisoners-result ${bothSurvived ? 'prisoners-result--success' : 'prisoners-result--fail'}`;
+
+  const maxCycle = duelTraceA.decomposition.maxCycleLength;
+  const k = duelTraceA.config.k;
+  const cmp = maxCycle <= k ? '≤' : '>';
+
+  function outcomeLine(trace) {
+    const outcome = t(trace.allSurvived ? 'prisoners.result.success' : 'prisoners.result.fail');
+    return `${t(getStrategy(trace.config.strategyId).nameKey)}: ${outcome} (${t('prisoners.hud.survived')} ${trace.survivorCount}/${trace.config.n})`;
+  }
+
+  const lines = [
+    outcomeLine(duelTraceA),
+    outcomeLine(duelTraceB),
+    `${t('prisoners.duel.same-permutation')}. ${t('prisoners.hud.max-cycle')} = ${maxCycle} ${cmp} ${k}`,
+  ];
+  for (const line of lines) {
+    const p = document.createElement('div');
+    p.className = 'prisoners-result__line';
+    p.textContent = line;
+    resultEl.appendChild(p);
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'prisoners-result__actions';
+  createButton(actions, {
+    label: t('prisoners.duel.new-permutation'),
+    onClick: () => ctxRef.store.set('pSeed', Math.random().toString(36).slice(2, 10)),
+  });
+  createButton(actions, { label: t('prisoners.result.run-montecarlo'), onClick: () => {} }).setDisabled(true);
+  resultEl.appendChild(actions);
 }
 
 function hideResultOverlay() {
@@ -238,11 +312,76 @@ function hideResultOverlay() {
   resultEl = null;
 }
 
-function drawSoonStub() {
-  screen.clear(C.BG_DARK);
-  text(screen.ctx, t('common.soon'), screen.width / 2, screen.height / 2, {
-    size: 'big', color: C.YELLOW, align: 'center',
+function duelPanelRegion(side) {
+  const x = side === 'a' ? DUEL_MARGIN : DUEL_MARGIN + DUEL_PANEL_W + DUEL_GAP;
+  return { x, y: DUEL_PANEL_Y, w: DUEL_PANEL_W, h: DUEL_PANEL_H };
+}
+
+function drawDuelPanelChrome(side, view, trace, strategyId) {
+  const box = duelPanelRegion(side);
+  const strategy = getStrategy(strategyId);
+  const ctx = screen.ctx;
+
+  rectOutline(ctx, box.x, box.y, box.w, box.h, C.GRAY_DARK);
+  text(ctx, t(strategy.nameKey), Math.round(box.x + box.w / 2), box.y + 3, {
+    size: 'small', color: C.WHITE, align: 'center', maxWidth: box.w - 8,
   });
+
+  const snap = view.getSnapshot();
+  const lx = box.x + 8;
+  let y = box.y + ROOM_Y + DUEL_FIELD_SIZE + 10;
+
+  if (snap.currentPrisoner >= 0) {
+    text(ctx, `${t('prisoners.hud.prisoner')} ${snap.currentPrisoner + 1}`, lx, y, { size: 'small', color: C.GRAY_LIGHT });
+    y += DUEL_LINE_H;
+    text(ctx, `${t('prisoners.hud.opened')} ${snap.attempt}/${trace.config.k}`, lx, y, { size: 'small', color: C.GRAY_LIGHT });
+    y += DUEL_LINE_H;
+    if (snap.outcome === 'found') {
+      text(ctx, t('prisoners.duel.found'), lx, y, { size: 'small', color: ROLE.SUCCESS_TEXT });
+    } else if (snap.outcome === 'fail') {
+      text(ctx, t('prisoners.duel.not-found'), lx, y, { size: 'small', color: ROLE.FAIL_TEXT });
+    }
+    y += DUEL_LINE_H;
+    text(ctx, `${t('prisoners.hud.survived')} ${snap.survivedCount}/${snap.currentPrisoner + 1}`, lx, y, { size: 'small', color: C.WHITE });
+    y += DUEL_LINE_H + 4;
+  } else {
+    y += DUEL_LINE_H * 3 + 4;
+  }
+
+  let itogText;
+  let itogColor;
+  if (snap.outcome === 'fail') {
+    itogText = t('prisoners.result.fail');
+    itogColor = ROLE.FAIL_TEXT;
+  } else if (scheduler.finished) {
+    itogText = t('prisoners.result.success');
+    itogColor = ROLE.SUCCESS_TEXT;
+  } else {
+    itogText = t('prisoners.duel.pending');
+    itogColor = C.GRAY_MID;
+  }
+  text(ctx, `${t('prisoners.duel.result')}: ${itogText}`, lx, y, { size: 'small', color: itogColor, maxWidth: box.w - 16 });
+}
+
+function renderDuelFrame(alpha) {
+  if (!screen || !duelViewA || !duelViewB) return;
+  screen.clear(C.BG_DEEP);
+  text(screen.ctx, t('prisoners.duel.header'), Math.round(screen.width / 2), 4, {
+    size: 'small', color: C.GRAY_LIGHT, align: 'center',
+  });
+
+  duelViewA.render(alpha);
+  duelViewB.render(alpha);
+
+  drawDuelPanelChrome('a', duelViewA, duelTraceA, ctxRef.store.get('pStrategy'));
+  drawDuelPanelChrome('b', duelViewB, duelTraceB, ctxRef.store.get('pStrategyB'));
+
+  syncUI();
+
+  if (scheduler.finished && !duelResultShown) {
+    duelResultShown = true;
+    onDuelFinished();
+  }
 }
 
 function mcCanvasConfig() {
@@ -673,18 +812,17 @@ function rebuild() {
   if (mode !== 'montecarlo') resetMcUI();
   if (mcPanelEl) mcPanelEl.style.display = mode === 'montecarlo' ? '' : 'none';
 
-  if (mode !== 'single') {
+  if (mode === 'montecarlo') {
     scheduler?.pause();
     hideResultOverlay();
     for (const btn of [playBtn, pauseBtn, stepBtn, skipBtn, endBtn]) btn?.setDisabled(true);
+    renderMcCanvas();
+    panel?.setDisabled(anyMcBusy());
+    return;
+  }
 
-    if (mode === 'montecarlo') {
-      renderMcCanvas();
-      panel?.setDisabled(anyMcBusy());
-    } else {
-      drawSoonStub();
-      panel?.setDisabled(false);
-    }
+  if (mode === 'duel') {
+    rebuildDuel();
     return;
   }
 
@@ -710,7 +848,44 @@ function rebuild() {
   renderAll(0);
 }
 
+function rebuildDuel() {
+  scheduler?.pause();
+  hideResultOverlay();
+
+  const n = ctxRef.store.get('pN');
+  const k = ctxRef.store.get('pK');
+  const strategyIdA = ctxRef.store.get('pStrategy');
+  const strategyIdB = ctxRef.store.get('pStrategyB');
+  const seed = ctxRef.store.get('pSeed');
+
+  const duel = runDuel({ n, k, strategyIdA, strategyIdB, seed });
+  duelTraceA = duel.traceA;
+  duelTraceB = duel.traceB;
+  duelSchedule = buildDuelSchedule(duelTraceA, duelTraceB);
+  duelResultShown = false;
+
+  duelViewA = createRoomView(screen, duelTraceA, {
+    region: duelPanelRegion('a'), fieldSize: DUEL_FIELD_SIZE, floorWidth: DUEL_PANEL_W,
+  });
+  duelViewB = createRoomView(screen, duelTraceB, {
+    region: duelPanelRegion('b'), fieldSize: DUEL_FIELD_SIZE, floorWidth: DUEL_PANEL_W,
+  });
+  duelViewA.setShowCycles(ctxRef.store.get('pShowCycles'));
+  duelViewB.setShowCycles(ctxRef.store.get('pShowCycles'));
+  duelViewA.setShowNumbers(ctxRef.store.get('pShowNumbers'));
+  duelViewB.setShowNumbers(ctxRef.store.get('pShowNumbers'));
+
+  scheduler.setStepDuration(STEP_DURATION_MS);
+  scheduler.setSpeed(ctxRef.store.get('pSpeed'));
+  scheduler.load(duelSchedule.length);
+
+  panel?.setDisabled(false);
+  lastAlpha = 0;
+  renderAll(0);
+}
+
 function skipToNextPrisoner() {
+  if (ctxRef.store.get('pMode') !== 'single') return;
   if (!scheduler || scheduler.finished || scheduler.playing) return;
   let target = trace.steps.length;
   for (let i = scheduler.index; i < trace.steps.length; i++) {
@@ -776,6 +951,12 @@ export function mount(container, ctx) {
 
   scheduler = new Scheduler({
     onStep: (index) => {
+      if (ctxRef.store.get('pMode') === 'duel') {
+        const tick = duelSchedule[index];
+        if (tick.a) duelViewA.applyStep(tick.a);
+        if (tick.b) duelViewB.applyStep(tick.b);
+        return;
+      }
       const step = trace.steps[index];
       view.applyStep(step);
       if (step.type === 'fail') failedCount++;
@@ -790,11 +971,22 @@ export function mount(container, ctx) {
     ctx.store.subscribe('pN', rebuild),
     ctx.store.subscribe('pK', rebuild),
     ctx.store.subscribe('pStrategy', rebuild),
+    ctx.store.subscribe('pStrategyB', rebuild),
     ctx.store.subscribe('pSeed', rebuild),
     ctx.store.subscribe('pMode', rebuild),
     ctx.store.subscribe('pSpeed', (v) => scheduler.setSpeed(v)),
-    ctx.store.subscribe('pShowCycles', (v) => { view?.setShowCycles(v); renderAll(lastAlpha); }),
-    ctx.store.subscribe('pShowNumbers', (v) => { view?.setShowNumbers(v); renderAll(lastAlpha); }),
+    ctx.store.subscribe('pShowCycles', (v) => {
+      view?.setShowCycles(v);
+      duelViewA?.setShowCycles(v);
+      duelViewB?.setShowCycles(v);
+      renderAll(lastAlpha);
+    }),
+    ctx.store.subscribe('pShowNumbers', (v) => {
+      view?.setShowNumbers(v);
+      duelViewA?.setShowNumbers(v);
+      duelViewB?.setShowNumbers(v);
+      renderAll(lastAlpha);
+    }),
   ];
 
   hotkeyToken = hotkeys.register({
@@ -868,6 +1060,13 @@ export function unmount() {
   cmpTableEl = null;
   cmpNoteEl = null;
 
+  duelViewA = null;
+  duelViewB = null;
+  duelTraceA = null;
+  duelTraceB = null;
+  duelSchedule = null;
+  duelResultShown = false;
+
   hintEl?.remove();
   hintEl = null;
   resultEl = null;
@@ -891,8 +1090,8 @@ function redraw() {
     renderMcCanvas();
     return;
   }
-  if (mode !== 'single') {
-    drawSoonStub();
+  if (mode === 'duel') {
+    renderDuelFrame(lastAlpha);
     return;
   }
   if (scheduler) renderAll(lastAlpha);

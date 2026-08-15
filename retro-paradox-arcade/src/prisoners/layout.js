@@ -9,14 +9,22 @@ const MIN_CELL = 6;
 const NUMBERS_MIN_CELL = 14;
 
 /**
+ * `fieldSize`/`originX`/`originY` параметризуются ради «Дуэли стратегий»
+ * (STAGE_13): там две панели делят canvas пополам, и каждая получает
+ * уменьшенное поле (~110×110) со своим смещением вместо полноразмерного.
  * @param {number} n
+ * @param {{fieldSize?: number, originX?: number, originY?: number}} [opts]
  * @returns {{cols: number, rows: number, cell: number, step: number,
  *            originX: number, originY: number, showNumbers: boolean}}
  */
-export function computeGrid(n) {
+export function computeGrid(n, opts = {}) {
+  const fieldSize = opts.fieldSize ?? FIELD_SIZE;
+  const originX = opts.originX ?? ROOM_X;
+  const originY = opts.originY ?? ROOM_Y;
+
   const cols = Math.ceil(Math.sqrt(n));
   const rows = Math.ceil(n / cols);
-  const step = Math.floor(FIELD_SIZE / Math.max(cols, rows));
+  const step = Math.floor(fieldSize / Math.max(cols, rows));
   const cell = Math.max(MIN_CELL, step - GAP);
 
   return {
@@ -24,8 +32,8 @@ export function computeGrid(n) {
     rows,
     cell,
     step,
-    originX: ROOM_X,
-    originY: ROOM_Y,
+    originX,
+    originY,
     showNumbers: cell >= NUMBERS_MIN_CELL,
   };
 }

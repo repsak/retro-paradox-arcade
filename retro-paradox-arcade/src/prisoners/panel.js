@@ -4,7 +4,7 @@
 // внешние изменения (хоткеи, сброс) — экран лишь читает store и не обязан
 // знать о деталях виджетов.
 
-import { createSlider, createSelect, createToggle, createSeedInput, createSegmented } from '../ui/controls.js';
+import { createSlider, createSelect, createToggle, createSeedInput, createSegmented, createButton } from '../ui/controls.js';
 import { STRATEGIES, getStrategy } from './strategies/index.js';
 import { formatProbability, isExactFormula } from '../core/math-utils.js';
 
@@ -18,6 +18,16 @@ const RUNS_OPTIONS = [
   { value: 10000, label: '10⁴' },
   { value: 100000, label: '10⁵' },
   { value: 1000000, label: '10⁶' },
+];
+
+// Четыре быстрых пресета «Дуэли» (docs/stages/STAGE_13.md). «Ловушка» —
+// ключевой: он отвечает на самое частое неверное понимание решения
+// («главное — идти по цепочке», а не начинать с правильного ящика).
+const DUEL_PRESETS = [
+  { key: 'classic', a: 'random-naive', b: 'cycle-following' },
+  { key: 'equivalence', a: 'cycle-following', b: 'cycle-shared-sigma' },
+  { key: 'trap', a: 'cycle-following', b: 'cycle-random-start' },
+  { key: 'agreement', a: 'fixed-half', b: 'cycle-following' },
 ];
 
 function clampK(k, n) {
@@ -116,6 +126,23 @@ export function createPanel(container, ctx) {
     descBox.append(desc, prob);
   }
 
+  // «Стратегия B» и пресеты — только для режима «Дуэль» (docs/stages/STAGE_13.md).
+  const strategyBControl = createSelect(strategySection, {
+    label: t('prisoners.duel.strategy-b'),
+    options: STRATEGIES.map((s) => ({ value: s.id, label: t(s.nameKey) })),
+    value: store.get('pStrategyB'),
+    onChange: (v) => store.set('pStrategyB', v),
+  });
+
+  const presetsSection = section('prisoners.duel.presets');
+  const presetButtons = DUEL_PRESETS.map((preset) => createButton(presetsSection, {
+    label: t(`prisoners.duel.preset.${preset.key}`),
+    onClick: () => {
+      store.set('pStrategy', preset.a);
+      store.set('pStrategyB', preset.b);
+    },
+  }));
+
   const paramsSection = section('prisoners.panel.params');
 
   const nControl = createSlider(paramsSection, {
@@ -194,18 +221,26 @@ export function createPanel(container, ctx) {
     onChange: (v) => store.set('pRuns', Number(v)),
   });
 
-  // Скорость/тумблеры показа — только для «Одного прогона»; «Прогонов» —
-  // только для Монте-Карло (docs/03_ui_ux_screens.md §2.2).
+  // Скорость/тумблеры показа — для «Одного прогона» и «Дуэли» (обе играют
+  // трассу во времени); «Прогонов» — только для Монте-Карло; описание
+  // одной стратегии и B-селект/пресеты — по своим режимам
+  // (docs/03_ui_ux_screens.md §2.1—2.3).
   function updateModeVisibility(mode) {
     const isSingle = mode === 'single';
-    speedControl.el.style.display = isSingle ? '' : 'none';
-    displaySection.style.display = isSingle ? '' : 'none';
+    const isDuel = mode === 'duel';
+    speedControl.el.style.display = isSingle || isDuel ? '' : 'none';
+    displaySection.style.display = isSingle || isDuel ? '' : 'none';
     runsSection.style.display = mode === 'montecarlo' ? '' : 'none';
+    descBox.style.display = isDuel ? 'none' : '';
+    strategyBControl.el.style.display = isDuel ? '' : 'none';
+    presetsSection.style.display = isDuel ? '' : 'none';
+    strategyControl.refreshLabels(t(isDuel ? 'prisoners.duel.strategy-a' : 'common.strategy'));
   }
 
   const unsubs = [
     store.subscribe('pMode', (v) => { modeControl.setValue(v); updateModeVisibility(v); }),
     store.subscribe('pStrategy', (v) => { strategyControl.setValue(v); updateDescription(); }),
+    store.subscribe('pStrategyB', (v) => strategyBControl.setValue(v)),
     store.subscribe('pN', (v) => { nControl.setValue(v); kControl.setRange(1, v); updateDescription(); }),
     store.subscribe('pK', (v) => { kControl.setValue(v); updateDescription(); }),
     store.subscribe('pKAuto', (v) => kAutoControl.setValue(v)),
@@ -223,9 +258,10 @@ export function createPanel(container, ctx) {
     setDisabled(disabled) {
       // Блокируются только параметры, требующие пересборки трассы — тумблеры
       // показа и режим применяются «на лету» (docs/03_ui_ux_screens.md §6).
-      for (const c of [strategyControl, nControl, kAutoControl, kControl, seedControl, runsControl]) {
+      for (const c of [strategyControl, strategyBControl, nControl, kAutoControl, kControl, seedControl, runsControl]) {
         c.setDisabled(disabled);
       }
+      for (const btn of presetButtons) btn.setDisabled(disabled);
     },
     refreshLabels() {
       root.querySelectorAll('[data-i18n]').forEach((el) => {
@@ -235,8 +271,11 @@ export function createPanel(container, ctx) {
       updateSelectOptionLabels(modeControl, [
         t('prisoners.panel.mode.single'), t('prisoners.panel.mode.montecarlo'), t('prisoners.panel.mode.duel'),
       ]);
-      strategyControl.refreshLabels(t('common.strategy'));
+      strategyControl.refreshLabels(t(store.get('pMode') === 'duel' ? 'prisoners.duel.strategy-a' : 'common.strategy'));
       updateSelectOptionLabels(strategyControl, STRATEGIES.map((s) => t(s.nameKey)));
+      strategyBControl.refreshLabels(t('prisoners.duel.strategy-b'));
+      updateSelectOptionLabels(strategyBControl, STRATEGIES.map((s) => t(s.nameKey)));
+      DUEL_PRESETS.forEach((preset, i) => presetButtons[i].refreshLabels(t(`prisoners.duel.preset.${preset.key}`)));
       nControl.refreshLabels(t('prisoners.panel.n'));
       kAutoControl.refreshLabels(t('prisoners.panel.k-auto'));
       kControl.refreshLabels(t('prisoners.panel.k'));
