@@ -13,9 +13,23 @@ export function createRouter({ container, screens, store, defaultScreen, ctx = {
   let currentId = null;
   let banner = null;
 
-  function idFromHash() {
+  // Хэш может нести параметры экрана (`#/theory?block=prisoners-8`, STAGE_21
+  // «Якорные ссылки») — id и query разбираются раздельно, чтобы вкладки
+  // с параметрами не ломали резолюцию текущего экрана.
+  function parseHash() {
     const raw = location.hash.replace(/^#\/?/, '');
-    return validIds.has(raw) ? raw : null;
+    const qIndex = raw.indexOf('?');
+    const idPart = qIndex === -1 ? raw : raw.slice(0, qIndex);
+    const id = validIds.has(idPart) ? idPart : null;
+    const params = {};
+    if (qIndex !== -1) {
+      for (const pair of raw.slice(qIndex + 1).split('&')) {
+        if (!pair) continue;
+        const [key, value] = pair.split('=');
+        if (key) params[decodeURIComponent(key)] = value !== undefined ? decodeURIComponent(value) : true;
+      }
+    }
+    return { id, params: Object.keys(params).length ? params : undefined };
   }
 
   function showErrorBanner() {
@@ -79,11 +93,14 @@ export function createRouter({ container, screens, store, defaultScreen, ctx = {
   }
 
   window.addEventListener('hashchange', () => {
-    const id = idFromHash() ?? defaultScreen;
-    if (id !== currentId) go(id);
+    const { id, params } = parseHash();
+    go(id ?? defaultScreen, params);
   });
 
-  go(idFromHash() ?? defaultScreen);
+  {
+    const { id, params } = parseHash();
+    go(id ?? defaultScreen, params);
+  }
 
   return {
     go,

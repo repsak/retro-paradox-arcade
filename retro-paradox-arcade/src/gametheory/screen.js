@@ -91,4 +91,18 @@ export function onLangChange() {
   if (activeTabId) TABS[activeTabId].onLangChange();
 }
 
-export default { id, mount, unmount, onResize, onLangChange };
+/**
+ * Контракт ScreenModule.applyParams (STAGE_05) — используется таблицей
+ * аналитических пар раздела «Теория» (STAGE_21, блок 8): клик по строке
+ * переносит пару в вкладку «Дуэль».
+ * @param {{tab?: string, duelA?: string, duelB?: string}} params
+ */
+export function applyParams(params = {}) {
+  if (!ctxRef) return;
+  const { tab, duelA, duelB } = params;
+  if (duelA !== undefined) ctxRef.store.set('gDuelA', duelA);
+  if (duelB !== undefined) ctxRef.store.set('gDuelB', duelB);
+  if (tab !== undefined) ctxRef.store.set('gTab', tab);
+}
+
+export default { id, mount, unmount, onResize, onLangChange, applyParams };

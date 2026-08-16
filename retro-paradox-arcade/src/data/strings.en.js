@@ -326,6 +326,132 @@ export default {
   'gt.evo.story.extinct': 'ALWAYS DEFECT WENT EXTINCT AT GENERATION {gen}',
   'gt.evo.story.stabilized': 'THE POPULATION HAS STABILIZED',
 
+  // ---- theory.* (STAGE_21). The only section without caps-lock and the pixel
+  // font — long-form text, readability beats style here (see styles/theory.css). ----
+  'theory.try-it': 'Try it yourself',
+  'theory.check-simulation': 'Check with simulation',
+  'theory.prev': '← Previous step',
+  'theory.next': 'Next step →',
+  'theory.threshold.stable': 'δ ≥ threshold ({threshold}) — cooperation is stable',
+  'theory.threshold.unstable': 'δ < threshold ({threshold}) — defecting pays off',
+  'theory.word.all': 'everyone',
+  'theory.word.one': 'one',
+  'theory.word.success': 'SUCCESS',
+  'theory.word.all-succeed': 'ALL SUCCEED',
+  'theory.word.cycle-length-l': 'cycle of length l',
+
+  'theory.p1.title': 'The intuition that misleads',
+  'theory.p1.body': 'A prisoner opens 50 of 100 boxes. The chance of finding their own number is 1/2. It seems natural to multiply: the chance that everyone succeeds at once is (1/2) to the hundredth power, about 8·10⁻³¹ — orders of magnitude smaller than "one in a billion billion."\n\nThe mistake isn\'t in the arithmetic — it\'s in a hidden assumption of independence. The real answer is 31.18 %, and you get there once the prisoners stop acting independently and instead follow a shared strategy agreed on before the trial begins.',
+  'theory.p1.result': 'At that success rate, running one experiment per second, the expected wait would be about {years} years.',
+
+  'theory.p2.title': 'The naive strategy: worked out in full',
+  'theory.p2.body': 'Let\'s formalize what step 1 already computed — this is the baseline every other strategy gets measured against. Each prisoner independently picks K of N boxes. One prisoner\'s odds are K/N, and since the picks are independent, everyone succeeding is (K/N) to the Nth power.\n\nEven letting prisoners open far more than half the boxes, the naive strategy stays hopeless: the problem isn\'t the limit K, it\'s the independence of the choices itself.',
+  'theory.p2.result': 'P(everyone) ≈ {p}',
+
+  'theory.p3.title': 'A single prisoner\'s odds can\'t be improved',
+  'theory.p3.body': 'Under any strategy at all — however clever — the chance that one particular prisoner finds their number is exactly K/N. Their number sits in a random box, and no rule of behavior can pull the slip of paper closer.\n\nSo the only lever available isn\'t individual odds — it\'s correlation between prisoners: we need a strategy where everyone fails or succeeds together, not independently.',
+
+  'theory.p4.title': 'A layout is a permutation',
+  'theory.p4.body': 'Assigning numbers to boxes is a permutation: each box maps to exactly one number. Any permutation decomposes into disjoint cycles that together cover every element.\n\nGenerate a random permutation and see which cycles it breaks into — this is the key structure the rest of the derivation is built on.',
+  'theory.p4.boxes': 'Boxes → numbers',
+  'theory.p4.cycles': 'Cycles',
+  'theory.p4.generate': 'Generate',
+
+  'theory.p5.title': 'The cyclic strategy, and why it closes',
+  'theory.p5.body': 'Strategy: prisoner i opens box i, then the box holding the number found inside, and so on. That\'s exactly a walk along the permutation cycle containing i.\n\nThe cycle is closed — so the prisoner is guaranteed to come back to their own number. The question isn\'t "will they find it" but "will they make it in time": they find it exactly at the step equal to their cycle\'s length. Below is the route for the worked example from the doc (N = 8, permutation [4,1,7,2,8,6,3,5]).',
+  'theory.p5.step': 'Step',
+  'theory.p5.box': 'box',
+  'theory.p5.found': 'Number found at step {l} — the cycle length is {l}.',
+
+  'theory.p6.title': 'Reducing the problem to one question',
+  'theory.p6.body': 'All prisoners whose numbers sit in the same cycle succeed or fail together — they share the same cycle length. The problem is no longer about a hundred prisoners and opening limits — it\'s one question about one random permutation: what\'s the probability it has no cycle longer than K?',
+
+  'theory.p7.title': 'How many permutations contain a long cycle',
+  'theory.p7.body': 'To count permutations with a cycle of exactly length l (for l > N/2): pick l elements out of N, arrange them into a cycle, then permute the rest however you like. After the factorials cancel, the result is surprisingly simple.\n\nThe probability that a permutation contains a cycle of length l is exactly 1/l.',
+  'theory.p7.result': 'P(cycle of length l) = 1/l ≈ {prob}. Number of such permutations: {count}.',
+
+  'theory.p8.title': 'Why the probabilities simply add up',
+  'theory.p8.body': 'A permutation of N elements can\'t contain two cycles longer than N/2 — their combined length would exceed N. So for K ≥ N/2, the events "there is a cycle of length l" for different l are pairwise disjoint, and their probabilities can be honestly added.\n\nThe sum from K+1 to N is exactly the difference of harmonic numbers H_N − H_K.',
+  'theory.p8.note': 'K < N/2 — there may be more than one cycle longer than K, the events are no longer disjoint, and the formula only gives an upper bound on the failure probability.',
+
+  'theory.p9.title': 'The answer',
+  'theory.p9.body': 'Plug the harmonic-number difference into the success formula. At N = 100, K = 50 you get 31.18 % — 29 orders of magnitude larger than the naive strategy, with the same fifty openings and the same boxes.',
+  'theory.p9.result': 'P(success) = {p}',
+
+  'theory.p10.title': 'Asymptotics: why the limit is 1 − ln 2',
+  'theory.p10.body': 'The harmonic number grows like ln n, and substituting K = N/2 cancels Euler\'s constant, leaving ln 2. So the success probability does not go to zero as N grows: even with a million prisoners the chance stays around 30.7 %.\n\nThe deviation from the limit shrinks like 1/(2N) — increase N and watch how fast the exact value converges to the asymptote.',
+  'theory.p10.result': 'At N = {n}: P(success) = {p}, deviation from the limit 1 − ln 2 is {dev}.',
+
+  'theory.p11.title': 'Generalizing: a fraction α of all boxes',
+  'theory.p11.body': 'What if prisoners can open not half but an arbitrary fraction α ≥ 1/2 of the boxes? The same derivation gives the asymptotic 1 + ln α. At α = 1 you get 1 — if everyone can open every box, everyone is saved, as expected.',
+  'theory.p11.result': 'Asymptotic: {asym}. Exact value at N = 100: {exact}.',
+
+  'theory.p12.title': 'Why this doesn\'t contradict common sense',
+  'theory.p12.body': 'The average number of survivors hasn\'t changed — it\'s K under any strategy. What changed is the distribution. The naive strategy gives a bell curve peaked at K with almost no mass at N: a hundred nearly independent coins would all have to land heads at once.\n\nThe cyclic strategy trades independence for correlation: the outcome is entirely determined by one property of one permutation — the length of its longest cycle — and that puts a huge "atom" of probability right on "everyone survives."',
+  'theory.p12.caption': 'Left — the naive strategy\'s distribution (Binomial(N, 1/2)); right — the cyclic one: a visible atom at "everyone survives" with a tail below it.',
+
+  'theory.p13.title': 'Optimality',
+  'theory.p13.body': 'Curtin and Warshauer (2006) proved the cyclic strategy is optimal — no other strategy gives a higher success probability than 1 − (H_N − H_K). The idea: an optimal strategy must be deterministic, and among deterministic strategies success always reduces to covering the permutation\'s cycles — and the best possible covering is exactly "start with your own number."\n\nThree equivalent cyclic strategies in the simulator\'s set reach this bound, and no other strategy comes close.',
+
+  'theory.p14.title': 'Checking with a simulation',
+  'theory.p14.body': 'The final check isn\'t a formula — it\'s an experiment: run a hundred thousand simulations of the cyclic strategy at N = 100, K = 50, and compare the empirical result with the theoretical value.',
+  'theory.p14.theory': 'Theory says: {p}',
+  'theory.p14.run': 'Run 100,000 simulations',
+  'theory.p14.progress': '{done} / {total}',
+  'theory.p14.result': 'Empirical: {p} ({successes} successes out of {runs}). Deviation: {dev} pp, expected σ: {sigma} pp. {mark}',
+
+  'theory.g1.title': 'The matrix and two conditions',
+  'theory.g1.body': "A game is a prisoner's dilemma if and only if two conditions hold at once: T > R > P > S (this makes defection the dominant move) and 2R > T + S (this guarantees mutual cooperation beats alternating between exploiter and victim).\n\nWithout the second condition, a pair would do better agreeing to milk each other in turns than to cooperate steadily — and the game would stop being a dilemma.",
+  'theory.g1.result': 'T>R>P>S: {order}   2R>T+S: {convex}',
+
+  'theory.g2.title': 'The one-shot game: dominance and Nash equilibrium',
+  'theory.g2.body': "If the opponent plays C, D pays better for me (T > R). If they play D, D still pays better (P > S). D strictly dominates C regardless of the opponent's move, so (D, D) is the unique Nash equilibrium: 1 point each instead of 3 for mutual cooperation.\n\nThat's the paradox: (C, C) is better for both, yet it doesn't pay to unilaterally deviate from D. Individually rational behavior produces the worse collective outcome — the same structural pattern as the hundred-prisoners problem.",
+
+  'theory.g3.title': 'Finite repetition: backward induction',
+  'theory.g3.body': "Suppose the game repeats exactly M times, and both sides know it. In the last round there's no future — nothing left to punish — so both defect. In round M−1 the last round's outcome is already determined, so the current move changes nothing — defection again. The reasoning collapses all the way back to round one.\n\nTheory predicts defection every round. Real tournaments don't behave that way: TFT against TFT over 200 rounds scores 600:600, not 200:200 — because strategies don't know the match length, the length can be random, and the strategies themselves aren't perfect logical solvers.",
+  'theory.g3.line-last': 'Round {round} (last): no future left ⟹ both play D',
+  'theory.g3.line-mid': "Round {round}: next round's outcome is already fixed ⟹ both play D",
+  'theory.g3.line-first': 'Round {round}: the reasoning reaches the start ⟹ both play D',
+
+  'theory.g4.title': 'Infinite repetition and discounting',
+  'theory.g4.body': 'Replace "M is known" with "after every round the game continues with probability δ." The expected number of rounds is 1/(1−δ): at δ = 0.99 that\'s a hundred rounds. The discounted payoff of eternal cooperation is a geometric series converging to R/(1−δ).',
+  'theory.g4.result': 'Expected number of rounds E[M] = {em}',
+
+  'theory.g5.title': 'The cooperation threshold against GRIM TRIGGER',
+  'theory.g5.body': "GRIM offers the strongest possible incentive — eternal punishment — so its threshold is the easiest to derive. Compare eternal cooperation against one defection followed by eternal punishment. Cooperation is stable when δ is at least (T−R)/(T−P).\n\nIn plain terms: T−R is the immediate gain from defecting today, T−P is the lifelong cost. The threshold is the ratio of one to the other.",
+
+  'theory.g6.title': 'The threshold for TIT FOR TAT — it\'s higher',
+  'theory.g6.body': "TFT forgives, so it punishes more weakly than GRIM. Against it you need to check two kinds of deviation — a single defection followed by a return to cooperation, and permanent defection. The first gives a threshold of (T−R)/(R−S), the second gives the same threshold as against GRIM.\n\nThe final threshold is the larger of the two: with the standard payoffs that's 0.667, above GRIM's 0.5. Forgiveness costs something: for cooperation to be an equilibrium against a forgiving strategy, the future has to be valued more.",
+
+  'theory.g7.title': 'The folk theorem',
+  'theory.g7.body': "A player's minimax payoff is what they can guarantee themselves even if the opponent tries their hardest to hurt them; in the prisoner's dilemma that's P. The theorem says: for any payoff pair above the minimax, there's a large enough δ at which that pair is achievable as an equilibrium of the infinitely repeated game.\n\nThe shaded region on the chart is the set of outcomes reachable under repetition: not just eternal cooperation (R,R), but eternal defection (P,P), and everything in between. Theory stops predicting a single outcome — it only outlines what's possible. That's where the simulator's work begins: which strategy actually wins is settled by experiment.",
+
+  'theory.g8.title': 'Analytical payoffs for pairs',
+  'theory.g8.body': "Exact values at M = 200, ε = 0 — both an explanation and a set of test benchmarks. Notice STFT against TFT: 500:500 instead of 600:600 — one distrustful first move costs both sides a hundred points and locks them into an endless out-of-phase exchange TFT can't break out of.\n\nClick a row to open that pair in the Duel tab and watch the match unfold round by round.",
+
+  'theory.g9.title': 'Noise: why forgiveness is necessary',
+  'theory.g9.body': "Suppose a move is flipped with probability ε. One glitch in a TFT-vs-TFT match triggers an echo of mutual strikes: rounds alternate (C,D)/(D,C), and the average payoff in that phase is (T+S)/2 instead of R. With frequent enough noise, the chain of states becomes uniform, and the long-run average payoff approaches V∞.\n\nGRIM reacts even worse: a single glitch drops both players into eternal mutual defection. Forgiving strategies barely degrade at all — that's the practical value of forgiveness.",
+  'theory.g9.result': 'Measured (2000 rounds): TFT—TFT {tft}, GRIM—GRIM {grim}.',
+
+  'theory.g10.title': 'The optimal generosity of GTFT',
+  'theory.g10.body': "How much should you forgive, exactly? Too little and the echo of mutual strikes never dies down. Too much and the strategy becomes exploitable — the opponent defects knowing they'll almost certainly be forgiven. Nowak & Sigmund's (1992) formula gives the optimum: forgive roughly one defection out of three.\n\nThe chart shows two curves: GTFT's self-play score (rises with generosity g — the echo of mutual strikes dies down faster) and its score against ALLD (falls — the more forgiving it is, the easier it is to exploit). g* isn't the peak of a single curve — it's the trade-off between these two forces.",
+
+  'theory.g11.title': 'Evolutionary stability (ESS)',
+  'theory.g11.body': "A strategy is evolutionarily stable if a population of it can't be invaded by a small share of mutants. ALLD is strictly stable: a lone cooperator in a world of defectors simply dies out. TFT is only neutrally stable — against it, ALLC gets exactly the same payoff as TFT gets against itself, and can freely drift into the population.\n\nThat produces the famous evolutionary cycle shown below. It's exactly what you see in the simulator's evolution mode.",
+  'theory.g11.cycle': 'TFT dominates\n  ↓ ALLC drifts in (neutrally)\nthe population fills with cooperators\n  ↓ now there\'s prey to exploit\nALLD invades and grows\n  ↓ cooperators die out, nothing left to exploit\nALLD is left among the vengeful, falls to P\n  ↓\nTFT / GTFT recover\n  ↺ the cycle repeats',
+
+  'theory.g12.title': 'Replicator dynamics',
+  'theory.g12.body': "Formalizing \"the successful multiply.\" A strategy's fitness is its expected payoff against a random member of the population; its share grows if its fitness is above average, and shrinks if below. The total share is conserved automatically.\n\nRun the reference scenario — 16 strategies, equal shares, no noise, 200 generations — and see who dies out first and who's left standing.",
+  'theory.g12.run': 'Run evolution',
+  'theory.g12.running': 'Computing…',
+  'theory.g12.extinct-title': 'Extinct:',
+  'theory.g12.extinct-item': '{name} (generation {gen})',
+  'theory.g12.final-title': 'Result:',
+
+  'theory.g13.title': 'A bridge between the two problems',
+  'theory.g13.body': "Both problems are about the same thing: individually optimal behavior doesn't add up to a collectively optimal result. In the first problem, the way out is a coordinated structure — an agreement made before entry and correlation through permutation cycles. In the second, it's the repeatability of the interaction and the shadow of the future cast by the discount δ.\n\nIn neither case can you improve your personal odds in any single episode — you can only change how the episodes are linked to each other.",
+  'theory.g13.table': '                     100 prisoners            Prisoner\'s dilemma\nNaive behavior       random 50 boxes           defect (dominant)\nNaive result         ~10⁻³⁰                    (1,1) instead of (3,3)\nWhat changes it       agreement before entry     repeated play\nMechanism             correlation via cycles     shadow of the future via δ\nOptimum               cyclic strategy            no universal one; TFT-like\nAnswer                exact number 31.18%        experimental, population-dependent',
+
   // ---- error.* ----
   'error.payoff.order': 'T > R > P > S ORDER VIOLATED',
   'error.payoff.convexity': '2R > T + S VIOLATED',

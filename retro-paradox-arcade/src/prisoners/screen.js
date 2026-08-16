@@ -1126,4 +1126,25 @@ export function onLangChange() {
   if (resultEl) showResultOverlay();
 }
 
-export default { id, mount, unmount, onResize, onLangChange };
+/**
+ * Контракт ScreenModule.applyParams (STAGE_05) — используется кнопкой
+ * «проверить симуляцией» раздела «Теория» (STAGE_21, FR-T-05):
+ * `router.go('prisoners', {mode, n, k, strategy, runs, autostart})`.
+ * Установка параметров через store синхронно триггерит rebuild() (см.
+ * подписки в mount()), поэтому к моменту autostart-запуска панель уже
+ * перестроена под нужный режим.
+ * @param {{mode?: string, n?: number, k?: number, strategy?: string,
+ *          runs?: number, autostart?: boolean}} params
+ */
+export function applyParams(params = {}) {
+  if (!ctxRef) return;
+  const { mode, n, k, strategy, runs, autostart } = params;
+  if (mode !== undefined) ctxRef.store.set('pMode', mode);
+  if (n !== undefined) ctxRef.store.set('pN', Number(n));
+  if (k !== undefined) ctxRef.store.set('pK', Number(k));
+  if (strategy !== undefined) ctxRef.store.set('pStrategy', strategy);
+  if (runs !== undefined) ctxRef.store.set('pRuns', Number(runs));
+  if (autostart && ctxRef.store.get('pMode') === 'montecarlo') startMcClicked();
+}
+
+export default { id, mount, unmount, onResize, onLangChange, applyParams };
