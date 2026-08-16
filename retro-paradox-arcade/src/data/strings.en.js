@@ -120,6 +120,12 @@ export default {
   'prisoners.desc.estimate': 'ESTIMATE — EXACT VALUE VIA MONTE CARLO MODE',
   'prisoners.desc.estimate-short': 'ESTIMATE',
 
+  // ---- a11y.* (STAGE_22, screen-reader text alternative for the canvas animation) ----
+  'a11y.prisoners.status': 'Prisoner {prisoner}, opened {opened} of {k}',
+  'a11y.prisoners.finished-success': 'Run finished: all {n} prisoners survived',
+  'a11y.prisoners.finished-fail': 'Run finished: {survived} of {n} prisoners survived',
+  'a11y.prisoners.duel-status': 'Panel A: prisoner {prisonerA}, opened {openedA}. Panel B: prisoner {prisonerB}, opened {openedB}',
+
   // ---- prisoners.hud.* ----
   'prisoners.hud.prisoner': 'PRISONER',
   'prisoners.hud.opened': 'OPENED',

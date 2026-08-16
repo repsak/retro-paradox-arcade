@@ -120,6 +120,12 @@ export default {
   'prisoners.desc.estimate': 'ОЦЕНКА, ТОЧНОЕ ЗНАЧЕНИЕ — В РЕЖИМЕ МОНТЕ-КАРЛО',
   'prisoners.desc.estimate-short': 'ОЦЕНКА',
 
+  // ---- a11y.* (STAGE_22, текстовая альтернатива canvas-анимации для скринридеров) ----
+  'a11y.prisoners.status': 'Заключённый {prisoner}, открыто {opened} из {k}',
+  'a11y.prisoners.finished-success': 'Прогон завершён: спаслись все {n} заключённых',
+  'a11y.prisoners.finished-fail': 'Прогон завершён: спаслось {survived} из {n} заключённых',
+  'a11y.prisoners.duel-status': 'Панель A: заключённый {prisonerA}, открыто {openedA}. Панель B: заключённый {prisonerB}, открыто {openedB}',
+
   // ---- prisoners.hud.* ----
   'prisoners.hud.prisoner': 'ЗАКЛЮЧЁННЫЙ',
   'prisoners.hud.opened': 'ОТКРЫТО',

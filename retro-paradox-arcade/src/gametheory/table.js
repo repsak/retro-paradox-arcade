@@ -144,6 +144,7 @@ export function createStandingsTable(container, { t, onRowClick } = {}) {
     const th = document.createElement('th');
     th.textContent = t(col.labelKey);
     th.className = col.cls || '';
+    th.setAttribute('scope', 'col');
     if (col.sortable) {
       th.tabIndex = 0;
       th.setAttribute('role', 'button');

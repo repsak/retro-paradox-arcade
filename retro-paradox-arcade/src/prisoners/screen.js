@@ -49,6 +49,12 @@ let panel = null;
 let hintEl = null;
 let resultEl = null;
 
+// Текстовая альтернатива canvas-анимации для скринридеров (STAGE_22, NFR-09):
+// обновляется не на каждый кадр (60/с — скринридер захлебнётся), а только
+// когда содержательный текст статуса реально меняется.
+let liveRegionEl = null;
+let lastLiveText = '';
+
 let scheduler = null;
 let trace = null;
 let view = null;
@@ -183,6 +189,36 @@ function buildHudData() {
   };
 }
 
+function setLiveText(text) {
+  if (!liveRegionEl || text === lastLiveText) return;
+  lastLiveText = text;
+  liveRegionEl.textContent = text;
+}
+
+function updateSingleLiveRegion(hud) {
+  if (hud.finished) {
+    setLiveText(t(hud.allSurvived ? 'a11y.prisoners.finished-success' : 'a11y.prisoners.finished-fail', {
+      survived: hud.survived, n: hud.n,
+    }));
+  } else if (hud.prisonerNumber != null) {
+    setLiveText(t('a11y.prisoners.status', {
+      prisoner: hud.prisonerNumber, opened: hud.opened, k: hud.k,
+    }));
+  }
+}
+
+function updateDuelLiveRegion() {
+  const snapA = duelViewA.getSnapshot();
+  const snapB = duelViewB.getSnapshot();
+  if (snapA.currentPrisoner < 0 && snapB.currentPrisoner < 0) return;
+  setLiveText(t('a11y.prisoners.duel-status', {
+    prisonerA: snapA.currentPrisoner + 1,
+    openedA: snapA.attempt,
+    prisonerB: snapB.currentPrisoner + 1,
+    openedB: snapB.attempt,
+  }));
+}
+
 function renderAll(alpha) {
   if (!screen) return;
   const mode = ctxRef.store.get('pMode');
@@ -192,7 +228,9 @@ function renderAll(alpha) {
   }
   if (!view || !scheduler || mode !== 'single') return;
   view.render(clampAlphaSafe(alpha));
-  drawHud(screen.ctx, t, buildHudData());
+  const hud = buildHudData();
+  drawHud(screen.ctx, t, hud);
+  updateSingleLiveRegion(hud);
   syncUI();
 
   if (scheduler.finished && !resultShown) {
@@ -376,6 +414,7 @@ function renderDuelFrame(alpha) {
   drawDuelPanelChrome('a', duelViewA, duelTraceA, ctxRef.store.get('pStrategy'));
   drawDuelPanelChrome('b', duelViewB, duelTraceB, ctxRef.store.get('pStrategyB'));
 
+  updateDuelLiveRegion();
   syncUI();
 
   if (scheduler.finished && !duelResultShown) {
@@ -917,6 +956,13 @@ export function mount(container, ctx) {
   left.appendChild(canvasWrap);
   screen = new Screen(canvas, 480, 270);
 
+  liveRegionEl = document.createElement('div');
+  liveRegionEl.className = 'visually-hidden';
+  liveRegionEl.setAttribute('role', 'status');
+  liveRegionEl.setAttribute('aria-live', 'polite');
+  canvasWrap.appendChild(liveRegionEl);
+  lastLiveText = '';
+
   const playback = document.createElement('div');
   playback.className = 'prisoners-screen__playback';
   left.appendChild(playback);
@@ -1018,6 +1064,8 @@ export function unmount() {
 
   canvas?.removeEventListener('mousemove', onCanvasMouseMove);
   canvas?.removeEventListener('mouseleave', onCanvasMouseLeave);
+
+  liveRegionEl = null;
 
   mcRunner?.cancel();
   mcRunner = null;

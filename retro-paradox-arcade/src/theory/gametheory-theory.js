@@ -12,8 +12,10 @@ import { getStrategy, DEFAULT_PARTICIPANTS } from '../gametheory/strategies/inde
 import { runTournament } from '../gametheory/tournament.js';
 import { runEvolution } from '../gametheory/evolution.js';
 import { makeRng, hashSeed } from '../core/rng.js';
-import { rect, hline, vline, dither, text as drawText } from '../gfx/draw.js';
-import { C } from '../gfx/palette.js';
+import {
+  rect, hline, vline, dither, text as drawText, hexToRgba,
+} from '../gfx/draw.js';
+import { C, hex } from '../gfx/palette.js';
 
 const SECTION_KEY = 'hub.card.gametheory.title';
 const TOTAL = 13;
@@ -305,9 +307,9 @@ function drawFolkChart(canvas) {
   ctx.moveTo(mapX(pts[0][0]), mapY(pts[0][1]));
   for (let i = 1; i < pts.length; i++) ctx.lineTo(mapX(pts[i][0]), mapY(pts[i][1]));
   ctx.closePath();
-  ctx.fillStyle = 'rgba(62, 194, 79, 0.35)';
+  ctx.fillStyle = hexToRgba(hex(C.GREEN), 0.35);
   ctx.fill();
-  ctx.strokeStyle = '#3ec24f';
+  ctx.strokeStyle = hex(C.GREEN);
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -493,8 +495,8 @@ function drawGtftSweep(canvas, eps) {
     });
     ctx.stroke();
   }
-  plotLine(selfPts, '#3ec2d8');
-  plotLine(alldPts, '#d02c3f');
+  plotLine(selfPts, hex(C.CYAN));
+  plotLine(alldPts, hex(C.RED));
 
   const gx = plotX + (1 / 3) * plotW;
   vline(ctx, Math.round(gx), plotY, plotH, C.YELLOW);

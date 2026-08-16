@@ -2,7 +2,7 @@ import { hex } from './palette.js';
 import { drawText } from './bitmap-font.js';
 import { drawSprite } from './sprites.js';
 
-function hexToRgba(hexColor, alpha) {
+export function hexToRgba(hexColor, alpha) {
   const r = parseInt(hexColor.slice(1, 3), 16);
   const g = parseInt(hexColor.slice(3, 5), 16);
   const b = parseInt(hexColor.slice(5, 7), 16);

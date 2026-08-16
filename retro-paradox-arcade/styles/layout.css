@@ -9,10 +9,15 @@ body {
   background: var(--c-bg-deep);
   color: var(--c-gray-light);
   font-family: var(--font-mono);
+  /* Защита от горизонтального скролла СТРАНИЦЫ на узких экранах (STAGE_22,
+     NFR-07) — широкие внутренние виджеты (тепловая карта, таблицы) скроллятся
+     каждый внутри своего контейнера, см. .gametheory-*__*-wrap в screens.css. */
+  overflow-x: hidden;
 }
 
 #app-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 16px;
   padding: 12px 16px;
