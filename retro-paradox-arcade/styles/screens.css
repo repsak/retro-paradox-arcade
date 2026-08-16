@@ -51,6 +51,47 @@
   padding-right: 16px;
 }
 
+/* ---------- Карточка стратегии (клик по строке таблицы турнира) ---------- */
+
+.strategy-card-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 11, 19, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.strategy-card-overlay__panel {
+  min-width: 280px;
+  max-width: 480px;
+  max-height: 85vh;
+  overflow: auto;
+}
+
+.strategy-card-overlay__desc,
+.strategy-card-overlay__lesson,
+.strategy-card-overlay__stats {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-gray-light);
+  margin: 0 0 10px 0;
+  line-height: 1.5;
+}
+
+.strategy-card-overlay__lesson {
+  color: var(--c-yellow);
+}
+
+.strategy-card-overlay__traits {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-gray-light);
+  margin-bottom: 10px;
+}
+
 /* ---------- Экран «100 заключённых» (docs/03_ui_ux_screens.md §2.1, §7) ---------- */
 
 .prisoners-screen {
@@ -362,4 +403,215 @@
 
 .gametheory-duel__presets .pixel-btn {
   text-align: left;
+}
+
+/* ---------- Вкладка «Турнир» (docs/stages/STAGE_18.md, docs/03_ui_ux_screens.md §3.1) ---------- */
+
+.gametheory-tournament {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 100%;
+  max-height: 82vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.gametheory-tournament__setup {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.gametheory-tournament__participants {
+  flex: 1 1 320px;
+  min-width: 280px;
+}
+
+.gametheory-tournament__params {
+  flex: 1 1 280px;
+  min-width: 260px;
+}
+
+.gametheory-tournament__checklist .control--checklist {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+}
+
+.gametheory-tournament__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.gametheory-tournament__delta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--c-gray-mid);
+  margin: -6px 0 10px;
+}
+
+.gametheory-tournament__payoff-title {
+  margin-top: 12px;
+}
+
+.gametheory-tournament__payoff-fields {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gametheory-tournament__payoff-valid {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  margin: 6px 0 10px;
+}
+
+.gametheory-tournament__valid-ok {
+  color: var(--c-green);
+}
+
+.gametheory-tournament__valid-bad {
+  color: var(--c-red-light);
+}
+
+.gametheory-tournament__error {
+  background: var(--c-red-dark);
+  color: var(--c-red-light);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 8px 12px;
+  box-shadow: 0 0 0 2px var(--c-black);
+  margin-bottom: 12px;
+}
+
+.gametheory-tournament__run-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.gametheory-tournament__progress {
+  margin-top: 10px;
+}
+
+.gametheory-tournament__bar {
+  height: 14px;
+  background: var(--c-bg-dark);
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-black),
+    inset -2px -2px 0 0 var(--c-bg-panel-hi),
+    0 0 0 2px var(--c-black);
+  margin-bottom: 6px;
+}
+
+.gametheory-tournament__bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--c-cyan);
+}
+
+.gametheory-tournament__progress-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-gray-light);
+}
+
+.gametheory-tournament__fallback {
+  background: var(--c-red-dark);
+  color: var(--c-red-light);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 6px 10px;
+  box-shadow: 0 0 0 2px var(--c-black);
+  margin-top: 10px;
+}
+
+.gametheory-tournament__table-panel,
+.gametheory-tournament__heatmap-panel,
+.gametheory-tournament__insights-panel {
+  max-width: 100%;
+}
+
+.gametheory-tournament__copy-feedback {
+  margin-left: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--c-yellow);
+}
+
+.gametheory-tournament__heatmap-wrap {
+  overflow-x: auto;
+}
+
+.gametheory-tournament__heatmap-wrap canvas {
+  display: block;
+  cursor: pointer;
+}
+
+.gametheory-tournament__insights-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.gametheory-tournament__insight--high {
+  color: var(--c-white);
+}
+
+.gametheory-tournament__insight--medium {
+  color: var(--c-gray-light);
+}
+
+.gametheory-tournament__insight--low {
+  color: var(--c-gray-mid);
+}
+
+.gametheory-tournament__insight--arrow::before {
+  content: '► ';
+  color: var(--c-yellow);
+}
+
+.gametheory-tournament__insights-more {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--c-cyan);
+}
+
+/* ---------- Таблица стандингов турнира (docs/stages/STAGE_18.md §1) ---------- */
+
+.gametheory-table__scroll {
+  overflow-x: auto;
+}
+
+.gametheory-table tbody tr {
+  cursor: pointer;
+}
+
+.gt-row--nice td:first-child,
+.gt-row--nasty td:first-child {
+  border-left: 3px solid transparent;
+}
+
+.gt-row--nice td:first-child {
+  border-left-color: var(--c-green);
+}
+
+.gt-row--nasty td:first-child {
+  border-left-color: var(--c-red);
+}
+
+@media (max-width: 480px) {
+  .gametheory-table .gt-col-narrow-hide {
+    display: none;
+  }
 }

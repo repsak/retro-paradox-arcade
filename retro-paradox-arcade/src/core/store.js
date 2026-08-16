@@ -3,6 +3,8 @@
 // Стор хранит только состояние UI и параметров, не результаты симуляции —
 // те большие и передаются напрямую между воркером и экраном.
 
+import { DEFAULT_PARTICIPANTS } from '../gametheory/strategies/index.js';
+
 /** Схема из docs/01_architecture.md §3.5; экраны заключённых/теории игр дополняют по мере появления. */
 export const DEFAULT_STATE = {
   lang: 'ru',
@@ -32,7 +34,7 @@ export const DEFAULT_STATE = {
   gNoise: 0,
   gRepeats: 5,
   gSelfPlay: true,
-  gParticipants: [],
+  gParticipants: DEFAULT_PARTICIPANTS.slice(),
   gSeed: '1337',
   gTab: 'tournament',
   gDuelA: 'tit-for-tat',

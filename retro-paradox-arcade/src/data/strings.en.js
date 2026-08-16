@@ -265,6 +265,49 @@ export default {
   'gt.duel.comment.stableCoop': 'STABLE COOPERATION',
   'gt.duel.comment.antiphase': 'ANTIPHASE — TAKING TURNS EXPLOITING',
 
+  // ---- gt.table.* (STAGE_18) ----
+  'gt.table.col.rank': '#',
+  'gt.table.col.strategy': 'STRATEGY',
+  'gt.table.col.score': 'SCORE',
+  'gt.table.col.mean': 'MEAN',
+  'gt.table.col.coop': 'COOP %',
+  'gt.table.col.wdl': 'W-D-L',
+  'gt.table.col.nice': 'NICE',
+  'gt.table.col.forgiving': 'FORGIV.',
+  'gt.table.copy': 'COPY TABLE',
+  'gt.table.copied': 'COPIED',
+
+  // ---- gt.tournament.* (STAGE_18) ----
+  'gt.tournament.participants': 'PARTICIPANTS',
+  'gt.tournament.params': 'PARAMETERS',
+  'gt.tournament.payoff': 'PAYOFF MATRIX',
+  'gt.tournament.select-all': 'SELECT ALL',
+  'gt.tournament.select-none': 'CLEAR',
+  'gt.tournament.classic-only': 'CLASSIC ONLY',
+  'gt.tournament.random-length': 'RANDOM LENGTH',
+  'gt.tournament.noise': 'NOISE ε',
+  'gt.tournament.repeats': 'REPEATS',
+  'gt.tournament.self-play': 'SELF-PLAY',
+  'gt.tournament.run': 'RUN TOURNAMENT',
+  'gt.tournament.cancel': 'STOP',
+  'gt.tournament.progress': 'PAIR {done} / {total} · {ms} MS',
+
+  // ---- gt.heatmap.* (STAGE_18) ----
+  'gt.heatmap.title': 'HEATMAP: MEAN SCORE PER ROUND',
+  'gt.heatmap.tooltip': '{a} × {b}: {v}',
+  'gt.heatmap.click-hint': 'CLICK A CELL → DUEL',
+
+  // ---- gt.insights.* / gt.insight.* (STAGE_18) ----
+  'gt.insights.title': 'WHAT THE RESULTS SAY',
+  'gt.insights.more': 'MORE IN THE THEORY SECTION →',
+  'gt.insight.kindness-stats': 'OF THE TOP {topTotal} STRATEGIES, {topGood} ARE NICE. OF THE BOTTOM {bottomTotal}, {bottomGood} ARE',
+  'gt.insight.kindness-predictor': 'NICENESS IS THE BEST PREDICTOR OF TOURNAMENT RANK',
+  'gt.insight.winner-duels': 'THE WINNER ({winnerName}) WON {wins} DUELS OUT OF {total}',
+  'gt.insight.alld-no-losses': "ALWAYS DEFECT DIDN'T LOSE A SINGLE DUEL — AND FINISHED LAST",
+  'gt.insight.distrust-cost': 'ONE DISTRUSTFUL FIRST MOVE COSTS {d} POINTS PER ROUND AND {p} POSITIONS',
+  'gt.insight.grim-noise-cost': 'GRIM TRIGGER FELL {p} POSITIONS BECAUSE OF {eps} % NOISE',
+  'gt.insight.noise-effect': 'AT {eps} % NOISE THE AVERAGE PAYOFF DROPPED FROM {a} TO {b}',
+
   // ---- error.* ----
   'error.payoff.order': 'T > R > P > S ORDER VIOLATED',
   'error.payoff.convexity': '2R > T + S VIOLATED',

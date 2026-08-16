@@ -265,6 +265,49 @@ export default {
   'gt.duel.comment.stableCoop': 'УСТОЙЧИВАЯ КООПЕРАЦИЯ',
   'gt.duel.comment.antiphase': 'ПРОТИВОФАЗА — ПООЧЕРЁДНАЯ ЭКСПЛУАТАЦИЯ',
 
+  // ---- gt.table.* (STAGE_18) ----
+  'gt.table.col.rank': '#',
+  'gt.table.col.strategy': 'СТРАТЕГИЯ',
+  'gt.table.col.score': 'ОЧКИ',
+  'gt.table.col.mean': 'СРЕДН.',
+  'gt.table.col.coop': 'КООП.%',
+  'gt.table.col.wdl': 'W-D-L',
+  'gt.table.col.nice': 'ДОБР.',
+  'gt.table.col.forgiving': 'ПРОЩ.',
+  'gt.table.copy': 'СКОПИРОВАТЬ ТАБЛИЦУ',
+  'gt.table.copied': 'СКОПИРОВАНО',
+
+  // ---- gt.tournament.* (STAGE_18) ----
+  'gt.tournament.participants': 'УЧАСТНИКИ',
+  'gt.tournament.params': 'ПАРАМЕТРЫ',
+  'gt.tournament.payoff': 'МАТРИЦА ВЫПЛАТ',
+  'gt.tournament.select-all': 'ВЫБРАТЬ ВСЕ',
+  'gt.tournament.select-none': 'СНЯТЬ',
+  'gt.tournament.classic-only': 'ТОЛЬКО КЛАССИКА',
+  'gt.tournament.random-length': 'СЛУЧАЙНАЯ ДЛИНА',
+  'gt.tournament.noise': 'ШУМ ε',
+  'gt.tournament.repeats': 'ПОВТОРОВ',
+  'gt.tournament.self-play': 'ИГРА С СОБОЙ',
+  'gt.tournament.run': 'ЗАПУСТИТЬ ТУРНИР',
+  'gt.tournament.cancel': 'СТОП',
+  'gt.tournament.progress': 'ПАРА {done} / {total} · {ms} МС',
+
+  // ---- gt.heatmap.* (STAGE_18) ----
+  'gt.heatmap.title': 'ТЕПЛОВАЯ КАРТА: СРЕДНЕЕ ОЧКО ЗА РАУНД',
+  'gt.heatmap.tooltip': '{a} × {b}: {v}',
+  'gt.heatmap.click-hint': 'КЛИК ПО ЯЧЕЙКЕ → ДУЭЛЬ',
+
+  // ---- gt.insights.* / gt.insight.* (STAGE_18) ----
+  'gt.insights.title': 'ЧТО ГОВОРЯТ РЕЗУЛЬТАТЫ',
+  'gt.insights.more': 'ПОДРОБНЕЕ В РАЗДЕЛЕ ТЕОРИЯ →',
+  'gt.insight.kindness-stats': 'ИЗ {topTotal} ЛУЧШИХ СТРАТЕГИЙ {topGood} ДОБРЫЕ. ИЗ {bottomTotal} ХУДШИХ — {bottomGood}',
+  'gt.insight.kindness-predictor': 'ДОБРОТА — ЛУЧШИЙ ПРЕДИКТОР МЕСТА В ТУРНИРЕ',
+  'gt.insight.winner-duels': 'ПОБЕДИТЕЛЬ ({winnerName}) — ПОБЕД: {wins} ИЗ {total}',
+  'gt.insight.alld-no-losses': 'ВСЕГДА ПРЕДАВАТЬ НЕ ПРОИГРАЛ НИ ОДНОЙ ДУЭЛИ — И ЗАНЯЛ ПОСЛЕДНЕЕ МЕСТО',
+  'gt.insight.distrust-cost': 'ОДИН НЕДОВЕРЧИВЫЙ ПЕРВЫЙ ХОД СТОИТ {d} ОЧКА ЗА РАУНД И {p} ПОЗИЦИЙ',
+  'gt.insight.grim-noise-cost': 'GRIM TRIGGER УПАЛ НА {p} ПОЗИЦИЙ ИЗ-ЗА ШУМА {eps} %',
+  'gt.insight.noise-effect': 'ПРИ ШУМЕ {eps} % СРЕДНЯЯ ВЫПЛАТА УПАЛА С {a} ДО {b}',
+
   // ---- error.* ----
   'error.payoff.order': 'НАРУШЕНО УСЛОВИЕ T > R > P > S',
   'error.payoff.convexity': 'НАРУШЕНО УСЛОВИЕ 2R > T + S',
