@@ -140,17 +140,21 @@ const langBtn = createButton(settingsEl, {
   },
 });
 
-const soundBtn = createButton(settingsEl, {
-  label: soundLabel(),
-  onClick: () => {
-    audio.unlock();
-    const next = !store.get('sound');
-    store.set('sound', next);
-    audio.setMuted(!next);
-    audio.play('select');
-    soundBtn.refreshLabels(soundLabel());
-  },
-});
+function toggleSound() {
+  audio.unlock();
+  const next = !store.get('sound');
+  store.set('sound', next);
+  audio.setMuted(!next);
+  audio.play('select');
+  soundBtn.refreshLabels(soundLabel());
+}
+
+const soundBtn = createButton(settingsEl, { label: soundLabel(), onClick: toggleSound });
+
+// Горячая клавиша 'M' — заявлена в оверлее справки (common.hotkeys.mute),
+// регистрируется здесь, а не в блоке §10, т.к. toggleSound() замкнут на
+// soundBtn, который определяется только сейчас.
+hotkeys.register({ m: toggleSound });
 
 i18n.onChange(() => {
   document.documentElement.lang = i18n.lang;
