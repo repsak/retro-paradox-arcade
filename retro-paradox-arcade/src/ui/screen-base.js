@@ -33,11 +33,11 @@ const REQUIRED_METHODS = ['mount', 'unmount', 'onResize', 'onLangChange'];
  */
 export function assertScreenModule(mod) {
   if (!mod || typeof mod.id !== 'string' || mod.id.length === 0) {
-    throw new Error('ScreenModule обязан иметь непустое строковое поле id');
+    throw new Error('ScreenModule must have a non-empty string id field');
   }
   for (const name of REQUIRED_METHODS) {
     if (typeof mod[name] !== 'function') {
-      throw new Error(`ScreenModule "${mod.id}" не реализует ${name}()`);
+      throw new Error(`ScreenModule "${mod.id}" does not implement ${name}()`);
     }
   }
 }

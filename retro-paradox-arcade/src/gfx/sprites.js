@@ -79,6 +79,6 @@ export function drawSprite(ctx, id, x, y, opts = {}) {
  */
 export function spriteSize(id) {
   const sprite = compiled.get(id) || SPRITES[id];
-  if (!sprite) throw new Error(`Неизвестный спрайт: ${id}`);
+  if (!sprite) throw new Error(`Unknown sprite: ${id}`);
   return { w: sprite.w, h: sprite.h, frames: sprite.frames.length ?? sprite.frames };
 }

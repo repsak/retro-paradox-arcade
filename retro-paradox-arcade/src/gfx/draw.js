@@ -52,7 +52,7 @@ const ditherPatternCache = new Map();
 function getDitherPattern(ctx, colorA, colorB, pattern) {
   const ratio = DITHER_RATIOS[pattern];
   if (ratio === undefined) {
-    throw new Error(`Неизвестный dither-паттерн: ${pattern}`);
+    throw new Error(`Unknown dither pattern: ${pattern}`);
   }
   const key = `${colorA}:${colorB}:${pattern}`;
   if (ditherPatternCache.has(key)) {

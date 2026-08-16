@@ -21,7 +21,7 @@ export function createI18n(dicts, initialLang) {
 
     if (str === undefined) {
       if (isDevEnv()) {
-        console.warn(`[i18n] отсутствует ключ "${key}" для языка "${lang}"`);
+        console.warn(`[i18n] missing key "${key}" for language "${lang}"`);
         return `⟦${key}⟧`;
       }
       return key;

@@ -23,7 +23,7 @@ export function createWorkerTask(workerUrl, { onProgress, onDone, onError } = {}
     try {
       const mod = await import(/* @vite-ignore */ workerUrl);
       if (typeof mod.runInMainThread !== 'function') {
-        throw new Error('Модуль не поддерживает фолбэк без Web Worker (нет runInMainThread)');
+        throw new Error('Module does not support the no-Worker fallback (missing runInMainThread)');
       }
       fallbackHandle = mod.runInMainThread(payload, {
         onProgress: (value) => onProgress?.(value),

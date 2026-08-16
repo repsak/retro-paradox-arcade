@@ -36,7 +36,7 @@ function normalize(shares) {
 export function runEvolution(tournament, opts = {}) {
   const { participants, pairMeanScore } = tournament;
   const n = participants.length;
-  if (n === 0) throw new Error('runEvolution: пустой список участников');
+  if (n === 0) throw new Error('runEvolution: empty participant list');
 
   const {
     generations = 200,
@@ -65,8 +65,8 @@ export function runEvolution(tournament, opts = {}) {
 
     if (meanFitness === 0) {
       throw new Error(
-        'runEvolution: средняя приспособленность популяции равна нулю — репликаторная ' +
-        'динамика не определена (проверьте матрицу выплат)'
+        'runEvolution: population mean fitness is zero — replicator dynamics ' +
+        'are undefined (check the payoff matrix)'
       );
     }
 

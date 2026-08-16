@@ -50,7 +50,7 @@ export function createRouter({ container, screens, store, defaultScreen, ctx = {
     try {
       screens[currentId].unmount();
     } catch (err) {
-      console.error(`[router] ошибка unmount() экрана "${currentId}":`, err);
+      console.error(`[router] unmount() failed for screen "${currentId}":`, err);
     }
     currentId = null;
   }
@@ -84,7 +84,7 @@ export function createRouter({ container, screens, store, defaultScreen, ctx = {
       currentId = targetId;
       store.set('screen', targetId);
     } catch (err) {
-      console.error(`[router] экран "${targetId}" не загрузился:`, err);
+      console.error(`[router] screen "${targetId}" failed to load:`, err);
       showErrorBanner();
       if (targetId !== defaultScreen) {
         go(defaultScreen, undefined, true);

@@ -48,7 +48,7 @@ export const STRATEGIES = [
 
 export function getStrategy(id) {
   const found = STRATEGIES.find((s) => s.id === id);
-  if (!found) throw new Error(`Неизвестная стратегия заключённых: ${id}`);
+  if (!found) throw new Error(`Unknown prisoners strategy: ${id}`);
   return found;
 }
 
