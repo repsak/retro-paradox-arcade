@@ -43,7 +43,9 @@ function frozenSnapshot(history) {
   return Object.freeze(history.slice());
 }
 
-function generateGeometricRounds(rng, delta) {
+// Экспортируется отдельно, чтобы tournament.js мог сгенерировать длину матча
+// один раз на пару (а не на повтор) и передать playMatch готовое число раундов.
+export function generateGeometricRounds(rng, delta) {
   let rounds = 1;
   while (rng() < delta) rounds++;
   return rounds;
