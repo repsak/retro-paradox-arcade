@@ -5,6 +5,7 @@ import { createEventBus } from './core/eventbus.js';
 import { createAudio } from './core/audio.js';
 import { createButton } from './ui/controls.js';
 import { createRouter } from './ui/router.js';
+import { initSprites } from './gfx/sprites.js';
 import * as hotkeys from './ui/hotkeys.js';
 import * as helpOverlay from './ui/help-overlay.js';
 import ru from './data/strings.ru.js';
@@ -16,6 +17,9 @@ import gametheoryScreen from './gametheory/screen.js';
 import theoryScreen from './theory/screen.js';
 
 // Порядок инициализации — docs/01_architecture.md §10.
+
+// 0. Атлас спрайтов — компилируется один раз до первой отрисовки любого экрана.
+initSprites();
 
 // 1. Настройки из localStorage
 const settings = loadSettings();

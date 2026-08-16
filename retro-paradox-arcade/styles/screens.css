@@ -283,3 +283,83 @@
   padding-bottom: 4px;
   margin-bottom: 2px;
 }
+
+/* ---------- Экран «Теория игр» (docs/03_ui_ux_screens.md §3) ---------- */
+
+.gametheory-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 100%;
+}
+
+.gametheory-screen__tabs {
+  align-self: flex-start;
+}
+
+.gametheory-screen__content {
+  max-width: 100%;
+}
+
+/* ---------- Вкладка «Дуэль» (docs/03_ui_ux_screens.md §3.2) ---------- */
+
+.gametheory-duel {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.gametheory-duel__left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 0 1 auto;
+}
+
+.gametheory-duel__canvas {
+  position: relative;
+  width: 960px;
+  max-width: 100%;
+  aspect-ratio: 480 / 270;
+}
+
+.gametheory-duel__canvas canvas {
+  display: block;
+  cursor: pointer;
+}
+
+.gametheory-duel__controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gametheory-duel__playback {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.gametheory-duel__prediction {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-yellow);
+}
+
+.gametheory-duel__panel {
+  width: 260px;
+  max-width: 100%;
+}
+
+.gametheory-duel__presets {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gametheory-duel__presets .pixel-btn {
+  text-align: left;
+}
