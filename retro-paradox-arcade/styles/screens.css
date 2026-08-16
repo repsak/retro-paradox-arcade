@@ -615,3 +615,170 @@
     display: none;
   }
 }
+
+/* ---------- Вкладка «Эволюция» (docs/stages/STAGE_19.md, docs/03_ui_ux_screens.md §3.3) ---------- */
+
+.gametheory-evolution {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.gametheory-evolution__left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 480px;
+  min-width: 320px;
+}
+
+.gametheory-evolution__canvas {
+  position: relative;
+  width: 960px;
+  max-width: 100%;
+  aspect-ratio: 480 / 220;
+}
+
+.gametheory-evolution__canvas canvas {
+  display: block;
+}
+
+.gametheory-evolution__playback {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.gametheory-evolution__results {
+  max-width: 100%;
+}
+
+.gametheory-evolution__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.gametheory-evolution__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gametheory-evolution__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  box-shadow: 0 0 0 1px var(--c-black);
+}
+
+.gametheory-evolution__extinct-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--c-gray-mid);
+  margin-bottom: 2px;
+}
+
+.gametheory-evolution__extinct-list {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-gray-light);
+  margin-bottom: 10px;
+}
+
+.gametheory-evolution__story {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-yellow);
+  min-height: 1.4em;
+}
+
+.gametheory-evolution__story:not(:empty)::before {
+  content: '► ';
+}
+
+.gametheory-evolution__caveat {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--c-gray-mid);
+  margin-top: 8px;
+}
+
+.gametheory-evolution__settings {
+  flex: 0 1 280px;
+  min-width: 260px;
+}
+
+.gametheory-evolution__manual-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--c-gray-mid);
+  margin: 10px 0 4px;
+}
+
+.gametheory-evolution__manual {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gametheory-evolution__manual[hidden] {
+  display: none;
+}
+
+.gametheory-evolution__error {
+  background: var(--c-red-dark);
+  color: var(--c-red-light);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 8px 12px;
+  box-shadow: 0 0 0 2px var(--c-black);
+  margin: 10px 0;
+}
+
+.gametheory-evolution__run-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.gametheory-evolution__progress {
+  margin-top: 10px;
+}
+
+.gametheory-evolution__bar {
+  height: 14px;
+  background: var(--c-bg-dark);
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-black),
+    inset -2px -2px 0 0 var(--c-bg-panel-hi),
+    0 0 0 2px var(--c-black);
+  margin-bottom: 6px;
+}
+
+.gametheory-evolution__bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--c-cyan);
+}
+
+.gametheory-evolution__progress-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-gray-light);
+}
+
+.gametheory-evolution__fallback {
+  background: var(--c-red-dark);
+  color: var(--c-red-light);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 6px 10px;
+  box-shadow: 0 0 0 2px var(--c-black);
+  margin-top: 10px;
+}

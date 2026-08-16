@@ -308,6 +308,24 @@ export default {
   'gt.insight.grim-noise-cost': 'GRIM TRIGGER FELL {p} POSITIONS BECAUSE OF {eps} % NOISE',
   'gt.insight.noise-effect': 'AT {eps} % NOISE THE AVERAGE PAYOFF DROPPED FROM {a} TO {b}',
 
+  // ---- gt.evo.* (STAGE_19) ----
+  'gt.evo.title': 'ECOLOGICAL TOURNAMENT · GENERATION {gen} / {total}',
+  'gt.evo.generations': 'GENERATIONS',
+  'gt.evo.extinction-threshold': 'EXTINCTION THRESHOLD',
+  'gt.evo.initial-shares': 'INITIAL SHARES',
+  'gt.evo.shares-equal': 'EQUAL',
+  'gt.evo.shares-manual': 'SET MANUALLY',
+  'gt.evo.legend-title': 'CURRENT SHARES',
+  'gt.evo.extinct-title': 'EXTINCT:',
+  'gt.evo.extinct-item': '{name} (GEN {gen})',
+  'gt.evo.extinct-none': 'NOBODY HAS GONE EXTINCT YET',
+  'gt.evo.caveat': 'THE MODEL ASSUMES AN INFINITE POPULATION AND PERFECT MIXING — DON’T READ THE CONCLUSION AS LITERAL BIOLOGY',
+  'gt.evo.story.growth': 'PREDATORS ARE MULTIPLYING — PLENTY OF NAIVE PREY AROUND',
+  'gt.evo.story.peak': 'THE FOOD SUPPLY IS RUNNING OUT',
+  'gt.evo.story.collapse': 'THE PREDATOR ATE THE SUCKERS AND IS NOW SURROUNDED BY AVENGERS',
+  'gt.evo.story.extinct': 'ALWAYS DEFECT WENT EXTINCT AT GENERATION {gen}',
+  'gt.evo.story.stabilized': 'THE POPULATION HAS STABILIZED',
+
   // ---- error.* ----
   'error.payoff.order': 'T > R > P > S ORDER VIOLATED',
   'error.payoff.convexity': '2R > T + S VIOLATED',
@@ -320,4 +338,5 @@ export default {
   'error.range.invalid': 'VALUE OUT OF RANGE',
   'error.tournament.empty': 'SELECT AT LEAST TWO STRATEGIES',
   'error.canvas.unsupported': 'CANVAS NOT SUPPORTED IN THIS BROWSER',
+  'error.evolution.zero-fitness': 'AVERAGE FITNESS IS ZERO — CHECK THE PAYOFF MATRIX',
 };

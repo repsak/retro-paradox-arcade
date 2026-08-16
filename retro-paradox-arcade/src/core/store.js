@@ -39,7 +39,10 @@ export const DEFAULT_STATE = {
   gTab: 'tournament',
   gDuelA: 'tit-for-tat',
   gDuelB: 'always-defect',
-  gGenerations: 100,
+  // Эволюционный режим (STAGE_19): дефолт 200 поколений — docs/stages/STAGE_19.md.
+  gGenerations: 200,
+  gExtinctionThreshold: 0.001,
+  gEvoSharesMode: 'equal', // 'equal' | 'manual'
 };
 
 export function createStore(initialState) {

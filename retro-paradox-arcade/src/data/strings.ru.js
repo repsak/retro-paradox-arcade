@@ -308,6 +308,24 @@ export default {
   'gt.insight.grim-noise-cost': 'GRIM TRIGGER УПАЛ НА {p} ПОЗИЦИЙ ИЗ-ЗА ШУМА {eps} %',
   'gt.insight.noise-effect': 'ПРИ ШУМЕ {eps} % СРЕДНЯЯ ВЫПЛАТА УПАЛА С {a} ДО {b}',
 
+  // ---- gt.evo.* (STAGE_19) ----
+  'gt.evo.title': 'ЭКОЛОГИЧЕСКИЙ ТУРНИР · ПОКОЛЕНИЕ {gen} / {total}',
+  'gt.evo.generations': 'ПОКОЛЕНИЙ',
+  'gt.evo.extinction-threshold': 'ПОРОГ ВЫМИРАНИЯ',
+  'gt.evo.initial-shares': 'НАЧАЛЬНЫЕ ДОЛИ',
+  'gt.evo.shares-equal': 'РАВНЫЕ',
+  'gt.evo.shares-manual': 'ЗАДАТЬ ВРУЧНУЮ',
+  'gt.evo.legend-title': 'ТЕКУЩИЕ ДОЛИ',
+  'gt.evo.extinct-title': 'ВЫМЕРЛИ:',
+  'gt.evo.extinct-item': '{name} (ПОК. {gen})',
+  'gt.evo.extinct-none': 'ПОКА НИКТО НЕ ВЫМЕР',
+  'gt.evo.caveat': 'МОДЕЛЬ ПРЕДПОЛАГАЕТ БЕСКОНЕЧНУЮ ПОПУЛЯЦИЮ И ИДЕАЛЬНОЕ ПЕРЕМЕШИВАНИЕ — НЕ ПЕРЕНОСИТЕ ВЫВОД НА РЕАЛЬНУЮ БИОЛОГИЮ БУКВАЛЬНО',
+  'gt.evo.story.growth': 'ХИЩНИКИ РАЗМНОЖАЮТСЯ — ВОКРУГ МНОГО НАИВНЫХ',
+  'gt.evo.story.peak': 'КОРМОВАЯ БАЗА ИСТОЩАЕТСЯ',
+  'gt.evo.story.collapse': 'ХИЩНИК ВЫЕЛ ПРОСТАКОВ И ОСТАЛСЯ СРЕДИ МСТИТЕЛЬНЫХ',
+  'gt.evo.story.extinct': 'ВСЕГДА ПРЕДАВАТЬ ВЫМЕРЛА НА ПОКОЛЕНИИ {gen}',
+  'gt.evo.story.stabilized': 'ПОПУЛЯЦИЯ СТАБИЛИЗИРОВАЛАСЬ',
+
   // ---- error.* ----
   'error.payoff.order': 'НАРУШЕНО УСЛОВИЕ T > R > P > S',
   'error.payoff.convexity': 'НАРУШЕНО УСЛОВИЕ 2R > T + S',
@@ -320,4 +338,5 @@ export default {
   'error.range.invalid': 'ЗНАЧЕНИЕ ВНЕ ДОПУСТИМОГО ДИАПАЗОНА',
   'error.tournament.empty': 'ВЫБЕРИТЕ ХОТЯ БЫ ДВЕ СТРАТЕГИИ',
   'error.canvas.unsupported': 'CANVAS НЕ ПОДДЕРЖИВАЕТСЯ ЭТИМ БРАУЗЕРОМ',
+  'error.evolution.zero-fitness': 'СРЕДНЯЯ ПРИСПОСОБЛЕННОСТЬ РАВНА НУЛЮ — ПРОВЕРЬТЕ МАТРИЦУ ВЫПЛАТ',
 };

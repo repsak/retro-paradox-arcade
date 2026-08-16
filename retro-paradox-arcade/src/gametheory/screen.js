@@ -1,22 +1,21 @@
 // Экран «Теория игр» — три вкладки: ТУРНИР · ДУЭЛЬ · ЭВОЛЮЦИЯ
-// (docs/03_ui_ux_screens.md §3, docs/stages/STAGE_18.md).
+// (docs/03_ui_ux_screens.md §3, docs/stages/STAGE_18.md, STAGE_19.md).
 //
 // Сам экран — тонкая обёртка с переключателем вкладок (`gTab`); содержимое
 // каждой вкладки — самостоятельный ScreenModule-подобный субмодуль,
-// монтируемый в общий контейнер. «Эволюция» — заглушка до STAGE_19,
-// «Дуэль» и «Турнир» реализованы полностью.
+// монтируемый в общий контейнер.
 
 import { createSegmented } from '../ui/controls.js';
-import { createStubScreen } from '../ui/stub-screen.js';
 import duelScreen from './duel-screen.js';
 import tournamentScreen from './tournament-screen.js';
+import evolutionScreen from './evolution-screen.js';
 
 export const id = 'gametheory';
 
 const TABS = {
   tournament: tournamentScreen,
   duel: duelScreen,
-  evolution: createStubScreen({ id: 'gametheory-evolution', titleKey: 'common.evolution' }),
+  evolution: evolutionScreen,
 };
 const TAB_ORDER = ['tournament', 'duel', 'evolution'];
 
