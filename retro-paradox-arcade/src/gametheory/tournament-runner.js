@@ -4,6 +4,7 @@
 // BROWSER-ONLY: `new URL(..., import.meta.url)`.
 
 import { createWorkerTask } from '../core/worker-pool.js';
+import { getCustomStrategies } from './strategies/index.js';
 
 const WORKER_URL = new URL('./tournament.worker.js', import.meta.url);
 
@@ -17,7 +18,13 @@ export function createTournamentRunner({ onProgress, onDone, onError } = {}) {
 
   return {
     start(ids, opts) {
-      task.start({ ids, opts });
+      // Воркер живёт в отдельном модульном графе (STAGE_20) — определения
+      // пользовательских стратегий (чистые данные) едут вместе с сообщением,
+      // чтобы он мог зарегистрировать их у себя перед запуском.
+      const customDefinitions = getCustomStrategies().map((s) => ({
+        id: s.id, name: s.name, definition: s.definition,
+      }));
+      task.start({ ids, opts, customDefinitions });
     },
     cancel() {
       task.cancel();

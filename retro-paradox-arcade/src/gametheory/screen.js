@@ -9,6 +9,7 @@ import { createSegmented } from '../ui/controls.js';
 import duelScreen from './duel-screen.js';
 import tournamentScreen from './tournament-screen.js';
 import evolutionScreen from './evolution-screen.js';
+import customBuilderScreen from './custom-builder.js';
 
 export const id = 'gametheory';
 
@@ -16,8 +17,9 @@ const TABS = {
   tournament: tournamentScreen,
   duel: duelScreen,
   evolution: evolutionScreen,
+  custom: customBuilderScreen,
 };
-const TAB_ORDER = ['tournament', 'duel', 'evolution'];
+const TAB_ORDER = ['tournament', 'duel', 'evolution', 'custom'];
 
 let ctxRef = null;
 let wrap = null;

@@ -1,4 +1,4 @@
-import { loadSettings, saveSettings } from './core/storage.js';
+import { loadSettings, saveSettings, loadCustomStrategies } from './core/storage.js';
 import { createI18n } from './core/i18n.js';
 import { createStore, DEFAULT_STATE } from './core/store.js';
 import { createEventBus } from './core/eventbus.js';
@@ -8,6 +8,8 @@ import { createRouter } from './ui/router.js';
 import { initSprites } from './gfx/sprites.js';
 import * as hotkeys from './ui/hotkeys.js';
 import * as helpOverlay from './ui/help-overlay.js';
+import { registerCustomStrategy } from './gametheory/strategies/index.js';
+import { customStrategyToDescriptor } from './gametheory/custom-strategy.js';
 import ru from './data/strings.ru.js';
 import en from './data/strings.en.js';
 
@@ -27,6 +29,15 @@ const settings = loadSettings();
 // 2. i18n
 const i18n = createI18n({ ru, en }, settings.lang);
 document.documentElement.lang = i18n.lang;
+
+// 1b. Пользовательские стратегии конструктора (STAGE_20) — регистрируются
+// сразу, независимо от того, откроет ли пользователь вкладку «Конструктор»:
+// иначе они не появятся в списках турнира/дуэли до первого визита туда.
+for (const saved of loadCustomStrategies()) {
+  const descriptor = customStrategyToDescriptor(saved.definition, { id: saved.id, name: saved.name });
+  registerCustomStrategy(descriptor);
+  i18n.setKey(descriptor.nameKey, saved.name);
+}
 
 // 3. Стор
 const store = createStore({ ...DEFAULT_STATE, lang: settings.lang, sound: settings.sound });

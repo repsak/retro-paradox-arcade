@@ -31,3 +31,28 @@ export function saveSettings(partial) {
     // Тихо игнорируем — сохранение не критично для работы приложения.
   }
 }
+
+// Пользовательские стратегии конструктора (STAGE_20) — отдельный ключ,
+// не смешивается с общими настройками.
+const CUSTOM_STRATEGIES_KEY = 'retro-paradox-arcade:custom-strategies:v1';
+export const MAX_CUSTOM_STRATEGIES = 5;
+
+/** @returns {Array<{id: string, name: string, definition: Object}>} */
+export function loadCustomStrategies() {
+  try {
+    const raw = localStorage.getItem(CUSTOM_STRATEGIES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.slice(0, MAX_CUSTOM_STRATEGIES) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomStrategies(list) {
+  try {
+    localStorage.setItem(CUSTOM_STRATEGIES_KEY, JSON.stringify(list.slice(0, MAX_CUSTOM_STRATEGIES)));
+  } catch {
+    // Приватный режим / QuotaExceededError — тихо игнорируем.
+  }
+}

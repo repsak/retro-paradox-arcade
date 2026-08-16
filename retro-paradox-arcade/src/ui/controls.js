@@ -404,6 +404,56 @@ export function createSeedInput(container, { value = '', onChange, onRandomize }
 
 /**
  * @param {HTMLElement} container
+ * @param {{label?: string, value?: string, maxLength?: number, onChange?: (v: string) => void}} opts
+ */
+export function createTextField(container, { label, value = '', maxLength, onChange } = {}) {
+  const id = nextId('text');
+  const wrap = document.createElement('div');
+  wrap.className = 'control control--text';
+
+  const labelEl = makeLabel(label, id);
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'pixel-field';
+  input.id = id;
+  input.value = value;
+  if (maxLength !== undefined) input.maxLength = maxLength;
+
+  let last = value;
+  input.addEventListener('change', () => {
+    if (input.value !== last) {
+      last = input.value;
+      onChange?.(input.value);
+    }
+  });
+
+  wrap.append(labelEl, input);
+  container.appendChild(wrap);
+
+  return {
+    el: wrap,
+    setValue(v) {
+      input.value = v;
+      last = v;
+    },
+    getValue() {
+      return input.value;
+    },
+    setDisabled(disabled) {
+      input.disabled = disabled;
+    },
+    destroy() {
+      wrap.remove();
+    },
+    refreshLabels(text) {
+      if (text !== undefined) labelEl.textContent = text;
+    },
+  };
+}
+
+/**
+ * @param {HTMLElement} container
  * @param {{items: Array<{id: string, label: string}>, values: Record<string, boolean>,
  *          onChange?: (values: Record<string, boolean>) => void}} opts
  */

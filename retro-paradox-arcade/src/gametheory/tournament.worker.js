@@ -3,11 +3,24 @@
 // настоящий Worker, и как обычный ES-модуль в фолбэке (see runInMainThread).
 
 import { iterateTournament } from './tournament.js';
+import { registerCustomStrategy } from './strategies/index.js';
+import { customStrategyToDescriptor } from './custom-strategy.js';
 
 const PROGRESS_MIN_INTERVAL_MS = 50; // не чаще 20 раз/сек (docs/stages/STAGE_16.md)
 
 function now() {
   return typeof performance !== 'undefined' ? performance.now() : Date.now();
+}
+
+// Web Worker выполняется в отдельном модульном графе: пользовательские
+// стратегии, зарегистрированные в основном потоке (STAGE_20), здесь не видны
+// автоматически — вызывающая сторона (tournament-runner.js) прикладывает их
+// определения (чистые данные, без функций) к каждому сообщению, а здесь они
+// регистрируются заново перед запуском турнира.
+function registerCustoms(customDefinitions) {
+  for (const c of customDefinitions || []) {
+    registerCustomStrategy(customStrategyToDescriptor(c.definition, { id: c.id, name: c.name }));
+  }
 }
 
 /**
@@ -19,7 +32,9 @@ function now() {
  * реально прерывать вычисление, а не просто игнорировать его результат.
  * @returns {{cancel(): void}}
  */
-export function runTournamentTask({ ids, opts }, { onProgress, onDone, onError } = {}) {
+export function runTournamentTask({ ids, opts, customDefinitions }, { onProgress, onDone, onError } = {}) {
+  registerCustoms(customDefinitions);
+
   let gen;
   try {
     gen = iterateTournament(ids, opts);

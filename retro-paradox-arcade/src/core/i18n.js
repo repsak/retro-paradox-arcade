@@ -35,6 +35,13 @@ export function createI18n(dicts, initialLang) {
     return str;
   }
 
+  // Регистрирует значение ключа во ВСЕХ языках сразу — нужно для свободного
+  // текста, который не переводится (напр. имя пользовательской стратегии в
+  // STAGE_20): один и тот же текст должен показываться при переключении RU/EN.
+  function setKey(key, value) {
+    for (const dict of Object.values(dicts)) dict[key] = value;
+  }
+
   function setLang(newLang) {
     if (newLang === lang) return;
     lang = newLang;
@@ -49,6 +56,7 @@ export function createI18n(dicts, initialLang) {
   return {
     t,
     setLang,
+    setKey,
     get lang() {
       return lang;
     },

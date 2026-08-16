@@ -72,3 +72,30 @@ export const CLASSIC_SET = [
 ];
 
 export const DEFAULT_PARTICIPANTS = STRATEGIES.map((s) => s.id);
+
+// Снимок «родных» 16 стратегий ДО регистрации любых пользовательских —
+// используется распознаванием эквивалентности в custom-strategy.js, чтобы
+// пользовательский автомат никогда не сравнивался с другим пользовательским.
+export const BUILTIN_STRATEGIES = STRATEGIES.slice();
+
+// Пользовательские стратегии (STAGE_20) регистрируются мутацией STRATEGIES:
+// все места, читающие STRATEGIES внутри mount()/при построении списков
+// (турнир, дуэль, эволюция), подхватывают их без единой правки в этих файлах.
+const customStrategies = [];
+
+export function registerCustomStrategy(descriptor) {
+  unregisterCustomStrategy(descriptor.id);
+  customStrategies.push(descriptor);
+  STRATEGIES.push(descriptor);
+}
+
+export function unregisterCustomStrategy(id) {
+  const idx = STRATEGIES.findIndex((s) => s.id === id && s.custom);
+  if (idx !== -1) STRATEGIES.splice(idx, 1);
+  const cidx = customStrategies.findIndex((s) => s.id === id);
+  if (cidx !== -1) customStrategies.splice(cidx, 1);
+}
+
+export function getCustomStrategies() {
+  return customStrategies.slice();
+}
