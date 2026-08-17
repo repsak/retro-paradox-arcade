@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Charts demo — RETRO PARADOX ARCADE</title>
+  <link rel="stylesheet" href="../styles/reset.css">
+  <link rel="stylesheet" href="../styles/palette.css">
+  <link rel="stylesheet" href="../styles/pixel-ui.css">
+  <style>
+    body {
+      background: var(--c-bg-deep);
+      color: var(--c-gray-light);
+      font-family: var(--font-mono);
+      padding: 24px;
+    }
+
+    h1 {
+      color: var(--c-white);
+      font-size: 18px;
+      margin-bottom: 24px;
+    }
+
+    section {
+      margin-bottom: 32px;
+    }
+
+    h2 {
+      color: var(--c-white);
+      font-size: 13px;
+      border-bottom: 2px solid var(--c-gray-dark);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      box-shadow: 0 0 0 2px var(--c-black);
+    }
+  </style>
+</head>
+<body>
+  <h1>RETRO PARADOX ARCADE — Charts demo</h1>
+
+  <section>
+    <h2>1. barChart — сравнение стратегий</h2>
+    <canvas id="c-bar" width="480" height="180"></canvas>
+  </section>
+
+  <section>
+    <h2>2. lineChart — сходимость к теории (logX, referenceLines)</h2>
+    <canvas id="c-line" width="480" height="200"></canvas>
+  </section>
+
+  <section>
+    <h2>3. histogram — распределение длин максимального цикла (cutoffIndex)</h2>
+    <canvas id="c-hist" width="480" height="180"></canvas>
+  </section>
+
+  <section>
+    <h2>4. heatmap — результаты турнира «каждый с каждым»</h2>
+    <canvas id="c-heat" width="480" height="260"></canvas>
+  </section>
+
+  <section>
+    <h2>5. stackedArea — доли стратегий по поколениям</h2>
+    <canvas id="c-area" width="480" height="200"></canvas>
+  </section>
+
+  <script type="module">
+    import { rect } from '../src/gfx/draw.js';
+    import { initFont } from '../src/gfx/bitmap-font.js';
+    import { C } from '../src/gfx/palette.js';
+    import { barChart, lineChart, histogram, heatmap, stackedArea } from '../src/gfx/charts.js';
+
+    initFont();
+
+    function setup(id) {
+      const canvas = document.getElementById(id);
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      rect(ctx, 0, 0, canvas.width, canvas.height, C.BG_DARK);
+      return ctx;
+    }
+
+    // 1. barChart
+    {
+      const ctx = setup('c-bar');
+      barChart(ctx, { x: 8, y: 8, w: 464, h: 164 }, {
+        labels: ['ЦИКЛ', 'СЛУЧ', 'ФИКС', 'ЦИКЛ-R', 'ОБРАТ', 'НАИВ'],
+        values: [31.18, 0.0000000000000000000000000008, 0, 31.18, 31.18, 0],
+        colors: [C.GREEN, C.RED, C.RED, C.GREEN, C.GREEN, C.RED],
+        maxValue: 35,
+        valueFormatter: (v) => `${v.toFixed(1)}%`,
+      });
+    }
+
+    // 2. lineChart
+    {
+      const ctx = setup('c-line');
+      const points = [];
+      for (let n = 2; n <= 6; n += 0.2) {
+        const runs = Math.pow(10, n);
+        const noise = (Math.random() - 0.5) * (6 - n) * 0.03;
+        points.push({ x: runs, y: 0.3118 + noise });
+      }
+      lineChart(ctx, { x: 8, y: 8, w: 464, h: 184 }, {
+        series: [{ points, color: C.CYAN }],
+        xRange: [100, 1_000_000],
+        yRange: [0.25, 0.4],
+        logX: true,
+        referenceLines: [{ y: 0.3118, label: 'ТЕОРИЯ 31.18%', color: C.YELLOW }],
+      });
+    }
+
+    // 3. histogram
+    {
+      const ctx = setup('c-hist');
+      const counts = [];
+      for (let i = 1; i <= 40; i++) {
+        counts.push(i <= 20 ? Math.round(200 / i) : Math.round(50 / (i - 15)));
+      }
+      histogram(ctx, { x: 8, y: 8, w: 464, h: 164 }, {
+        counts,
+        binLabels: counts.map((_, i) => String((i + 1) * 2)),
+        cutoffIndex: 20,
+        colorLeft: C.GREEN,
+        colorRight: C.RED,
+      });
+    }
+
+    // 4. heatmap
+    {
+      const ctx = setup('c-heat');
+      const names = ['TFT', 'GRIM', 'PAVLOV', 'ALLC', 'ALLD', 'RANDOM'];
+      const n = names.length;
+      const matrix = Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => {
+        if (r === c) return 300;
+        if (names[r] === 'ALLD') return 350;
+        if (names[c] === 'ALLD' && names[r] === 'ALLC') return 0;
+        return 200 + ((r * 37 + c * 53) % 150);
+      }));
+      function colorScale(v) {
+        if (v < 100) return C.RED_DARK;
+        if (v < 200) return C.ORANGE;
+        if (v < 300) return C.GREEN_DARK;
+        return C.GREEN;
+      }
+      heatmap(ctx, { x: 8, y: 8, w: 464, h: 244 }, {
+        matrix, labels: names, colorScale, size: 40, highlightCell: { row: 1, col: 2 },
+      });
+    }
+
+    // 5. stackedArea
+    {
+      const ctx = setup('c-area');
+      const generations = 30;
+      const s1 = [], s2 = [], s3 = [];
+      for (let g = 0; g < generations; g++) {
+        s1.push(Math.max(5, 60 - g * 1.5));
+        s2.push(Math.min(70, 20 + g * 1.8));
+        s3.push(100 - s1[g] - s2[g]);
+      }
+      stackedArea(ctx, { x: 8, y: 8, w: 464, h: 184 }, {
+        series: [s1, s2, s3],
+        colors: [C.RED, C.GREEN, C.BLUE],
+        labels: Array.from({ length: generations }, (_, i) => String(i)),
+      });
+    }
+  </script>
+</body>
+</html>

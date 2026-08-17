@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formula preview — RETRO PARADOX ARCADE</title>
+  <link rel="stylesheet" href="../styles/reset.css">
+  <link rel="stylesheet" href="../styles/palette.css">
+  <link rel="stylesheet" href="../styles/pixel-ui.css">
+  <link rel="stylesheet" href="../styles/theory.css">
+  <style>
+    body {
+      background: var(--c-bg-deep);
+      color: var(--c-gray-light);
+      font-family: var(--font-mono);
+      padding: 24px;
+    }
+
+    h1 {
+      color: var(--c-white);
+      font-size: 18px;
+      margin-bottom: 24px;
+    }
+
+    section {
+      max-width: 700px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h1>RETRO PARADOX ARCADE — Formula preview</h1>
+
+  <section id="host"></section>
+
+  <script type="module">
+    import { frac, sum, pow, sub, sqrt, paren, op, txt, num, formula, block, refreshNums, scaleParens } from '../src/theory/formula.js';
+    import { createSlider } from '../src/ui/controls.js';
+    import { harmonic, prisonersSuccessProbability, formatProbability } from '../src/core/math-utils.js';
+
+    const host = document.getElementById('host');
+
+    // 1. Простая дробь
+    host.appendChild(formula(txt('P'), op('='), frac('K', 'N')));
+
+    // 2. Степень
+    host.appendChild(formula(pow(paren(frac('1', '2')), '100'), op('='), '7.89·10⁻³¹'));
+
+    // 3. Сумма с пределами
+    host.appendChild(formula(
+      sub('H', 'N'), op('−'), sub('H', 'K'), op('='),
+      sum('l=K+1', 'N', frac('1', 'l')),
+    ));
+
+    // 4. Корень
+    host.appendChild(formula(txt('σ'), op('='), sqrt(frac('p(1−p)', 'M'))));
+
+    // 5. Блок с живым числом и слайдерами
+    const demoDict = {
+      'section': '100 ЗАКЛЮЧЁННЫХ',
+      'title': 'Ответ',
+      'body': 'Подставляем N=100, K=50 в формулу.\n\nВторой абзац — проверка, что параграфы разделяются.',
+    };
+    const b = block({
+      id: 'demo-9', sectionLabelKey: 'section', stepIndex: 9, stepTotal: 14,
+      t: (k) => demoDict[k] ?? k, titleKey: 'title', bodyKey: 'body',
+      nodes: [formula(
+        txt('P'), paren('УСПЕХ'), op('='), '1', op('−'),
+        num(() => harmonic(100) - harmonic(50), (v) => v.toFixed(6)),
+      )],
+    });
+    host.appendChild(b.el);
+
+    let N = 100, K = 50;
+    b.controlsHost.hidden = false;
+    const titleEl = document.createElement('div');
+    titleEl.className = 'theory-block__controls-title';
+    titleEl.textContent = 'ПРОВЕРЬТЕ САМИ';
+    b.controlsHost.appendChild(titleEl);
+
+    const resultEl = document.createElement('div');
+    resultEl.className = 'theory-block__result';
+    b.controlsHost.appendChild(resultEl);
+
+    function recompute() {
+      refreshNums(b.el);
+      resultEl.textContent = `P(успех) = ${formatProbability(prisonersSuccessProbability(N, K))}`;
+      b.setNote(K < N / 2 ? 'K < N/2 — формула становится лишь оценкой сверху.' : null);
+    }
+
+    createSlider(b.controlsHost, {
+      label: 'N', min: 10, max: 200, step: 1, value: N,
+      onChange: (v) => { N = v; recompute(); },
+    });
+    createSlider(b.controlsHost, {
+      label: 'K', min: 1, max: 200, step: 1, value: K,
+      onChange: (v) => { K = v; recompute(); },
+    });
+    recompute();
+
+    scaleParens(document.body);
+  </script>
+</body>
+</html>

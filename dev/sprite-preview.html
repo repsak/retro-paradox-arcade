@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sprite preview — RETRO PARADOX ARCADE</title>
+  <link rel="stylesheet" href="../styles/reset.css">
+  <link rel="stylesheet" href="../styles/palette.css">
+  <link rel="stylesheet" href="../styles/pixel-ui.css">
+  <style>
+    body {
+      background: var(--c-bg-deep);
+      color: var(--c-gray-light);
+      font-family: var(--font-mono);
+      padding: 24px;
+    }
+
+    h1 {
+      color: var(--c-white);
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    p.hint {
+      color: var(--c-gray-mid);
+      font-size: 11px;
+      margin-bottom: 24px;
+    }
+
+    .sprite-block {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: var(--c-bg-panel);
+      box-shadow: 0 0 0 2px var(--c-black);
+      padding: 8px;
+      margin: 0 10px 10px 0;
+      vertical-align: top;
+    }
+
+    .sprite-block canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background:
+        repeating-conic-gradient(var(--c-bg-dark) 0% 25%, var(--c-bg-panel-hi) 0% 50%);
+      background-size: 8px 8px;
+    }
+
+    .sprite-block .label {
+      font-size: 9px;
+      color: var(--c-gray-mid);
+      text-align: center;
+    }
+
+    .frames-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    section {
+      margin-bottom: 32px;
+    }
+
+    h2 {
+      color: var(--c-white);
+      font-size: 13px;
+      border-bottom: 2px solid var(--c-gray-dark);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h1>RETRO PARADOX ARCADE — Sprite preview</h1>
+  <p class="hint">Клетчатый фон вместо прозрачности. Каждый спрайт — все кадры, ×1 и ×4.</p>
+
+  <div id="root"></div>
+
+  <script type="module">
+    import { SPRITES } from '../src/gfx/sprite-data.js';
+    import { initSprites, drawSprite } from '../src/gfx/sprites.js';
+
+    initSprites();
+
+    const root = document.getElementById('root');
+
+    function renderScaled(id, frame, scale) {
+      const sprite = SPRITES[id];
+      const canvas = document.createElement('canvas');
+      canvas.width = sprite.w;
+      canvas.height = sprite.h;
+      canvas.style.width = `${sprite.w * scale}px`;
+      canvas.style.height = `${sprite.h * scale}px`;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      drawSprite(ctx, id, 0, 0, { frame });
+      return canvas;
+    }
+
+    for (const id of Object.keys(SPRITES)) {
+      const sprite = SPRITES[id];
+      const section = document.createElement('section');
+      const h2 = document.createElement('h2');
+      h2.textContent = `${id} (${sprite.w}×${sprite.h}, ${sprite.frames} кадр${sprite.frames === 1 ? '' : sprite.frames < 5 ? 'а' : 'ов'})`;
+      section.appendChild(h2);
+
+      const row = document.createElement('div');
+      row.className = 'frames-row';
+
+      for (let f = 0; f < sprite.frames; f++) {
+        const block = document.createElement('div');
+        block.className = 'sprite-block';
+        block.appendChild(renderScaled(id, f, 1));
+        block.appendChild(renderScaled(id, f, 4));
+        const label = document.createElement('div');
+        label.className = 'label';
+        label.textContent = `кадр ${f} — ×1 / ×4`;
+        block.appendChild(label);
+        row.appendChild(block);
+      }
+
+      section.appendChild(row);
+      root.appendChild(section);
+    }
+  </script>
+</body>
+</html>

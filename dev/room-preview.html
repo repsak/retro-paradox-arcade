@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Room preview — RETRO PARADOX ARCADE</title>
+  <link rel="stylesheet" href="../styles/reset.css">
+  <link rel="stylesheet" href="../styles/palette.css">
+  <link rel="stylesheet" href="../styles/pixel-ui.css">
+  <style>
+    body {
+      background: var(--c-bg-deep);
+      color: var(--c-gray-light);
+      font-family: var(--font-mono);
+      padding: 24px;
+    }
+
+    h1 {
+      color: var(--c-white);
+      font-size: 18px;
+      margin-bottom: 16px;
+    }
+
+    .layout {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: var(--c-bg-deep);
+      box-shadow: 0 0 0 2px var(--c-black);
+    }
+
+    #controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 280px;
+    }
+
+    .row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    #info {
+      white-space: pre;
+      font-size: 11px;
+      color: var(--c-gray-mid);
+      background: var(--c-bg-panel);
+      padding: 8px;
+      box-shadow: 0 0 0 2px var(--c-black);
+    }
+
+    #slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #slider {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <h1>RETRO PARADOX ARCADE — Room preview (STAGE_09)</h1>
+
+  <div class="layout">
+    <canvas id="canvas" width="480" height="270" style="width: 960px; height: 540px;"></canvas>
+
+    <div id="controls">
+      <div class="row" id="n-buttons"></div>
+      <div class="row" id="toggle-buttons"></div>
+      <div class="row" id="play-buttons"></div>
+      <div id="slider-wrap">
+        <span>ШАГ</span>
+        <input id="slider" type="range" class="pixel-slider" min="0" max="0" value="0" step="1">
+        <span id="slider-value">0 / 0</span>
+      </div>
+      <pre id="info"></pre>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initSprites } from '../src/gfx/sprites.js';
+    import { initFont } from '../src/gfx/bitmap-font.js';
+    import { createButton, createToggle } from '../src/ui/controls.js';
+    import { runSingle } from '../src/prisoners/simulation.js';
+    import { computeGrid } from '../src/prisoners/layout.js';
+    import { createRoomView } from '../src/prisoners/view.js';
+
+    initSprites();
+    initFont();
+
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    const screen = { ctx };
+
+    const N_OPTIONS = [10, 25, 50, 100, 144, 200];
+    const STEP_DURATION_MS = 180; // база при ×1, docs/02_art_style_8bit.md §8
+
+    const slider = document.getElementById('slider');
+    const sliderValue = document.getElementById('slider-value');
+    const info = document.getElementById('info');
+
+    let trace = null;
+    let view = null;
+    let stepIndex = 0;
+    let playing = false;
+    let lastStepAt = 0;
+    let rafHandle = null;
+    let frameMs = 0;
+
+    function buildTrace(n) {
+      const k = Math.ceil(n / 2);
+      return runSingle({ n, k, strategyId: 'cycle-following', seed: `room-preview-${n}` });
+    }
+
+    function loadN(n) {
+      playing = false;
+      trace = buildTrace(n);
+      view = createRoomView(screen, trace);
+      stepIndex = 0;
+      slider.max = String(trace.steps.length - 1);
+      slider.value = '0';
+      view.setShowCycles(cyclesToggle.getValue());
+      view.setShowNumbers(numbersToggle.getValue());
+      applyUpTo(0);
+      renderFrame(1);
+    }
+
+    function applyUpTo(index) {
+      view.reset();
+      for (let i = 0; i <= index; i++) view.applyStep(trace.steps[i]);
+      stepIndex = index;
+    }
+
+    function renderFrame(alpha) {
+      view.render(alpha);
+      const snap = view.getSnapshot();
+      const grid = computeGrid(trace.config.n);
+      sliderValue.textContent = `${stepIndex} / ${trace.steps.length - 1}`;
+      info.textContent = [
+        `N=${trace.config.n}  K=${trace.config.k}  СТРАТЕГИЯ=${trace.config.strategyId}`,
+        `СЕТКА: ${grid.cols}×${grid.rows}, ЯЧЕЙКА=${grid.cell}px, ШАГ=${grid.step}px, НОМЕРА=${grid.showNumbers}`,
+        `ШАГ ТРАССЫ: ${trace.steps[stepIndex].type}`,
+        `ЗАКЛЮЧЁННЫЙ=${snap.currentPrisoner}  ЯЩИК=${snap.currentBox}  ПОПЫТКА=${snap.attempt}`,
+        `ЦЕПОЧКА=${snap.chainLength}  СПАСЛОСЬ=${snap.survivedCount}  ИСХОД=${snap.outcome}`,
+        `STATIC BUILD COUNT=${view.getStaticBuildCount()}`,
+        `FRAME MS=${frameMs.toFixed(2)}`,
+        `MAX CYCLE=${trace.decomposition.maxCycleLength}  ALL SURVIVED=${trace.allSurvived}`,
+      ].join('\n');
+    }
+
+    slider.addEventListener('input', () => {
+      playing = false;
+      applyUpTo(Number(slider.value));
+      renderFrame(1);
+    });
+
+    for (const n of N_OPTIONS) {
+      createButton(document.getElementById('n-buttons'), {
+        label: `N=${n}`,
+        onClick: () => loadN(n),
+      });
+    }
+
+    const cyclesToggle = createToggle(document.getElementById('toggle-buttons'), {
+      label: 'ПОКАЗАТЬ ЦИКЛЫ',
+      value: false,
+      onChange: (v) => { view.setShowCycles(v); renderFrame(1); },
+    });
+
+    const numbersToggle = createToggle(document.getElementById('toggle-buttons'), {
+      label: 'ПОКАЗАТЬ НОМЕРА',
+      value: true,
+      onChange: (v) => { view.setShowNumbers(v); renderFrame(1); },
+    });
+
+    createButton(document.getElementById('play-buttons'), {
+      label: '▶ ИГРАТЬ',
+      onClick: () => {
+        if (stepIndex >= trace.steps.length - 1) applyUpTo(0);
+        playing = true;
+        lastStepAt = performance.now();
+      },
+    });
+
+    createButton(document.getElementById('play-buttons'), {
+      label: '⏸ ПАУЗА',
+      onClick: () => { playing = false; },
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const box = view ? view.hitTest(x, y) : null;
+      if (box !== null) console.log('hitTest →', box, `(ящик №${box + 1})`);
+    });
+
+    let lastFrameAt = performance.now();
+    function tick(now) {
+      frameMs = now - lastFrameAt;
+      lastFrameAt = now;
+
+      if (playing) {
+        const elapsed = now - lastStepAt;
+        if (elapsed >= STEP_DURATION_MS) {
+          lastStepAt = now;
+          if (stepIndex < trace.steps.length - 1) {
+            stepIndex++;
+            view.applyStep(trace.steps[stepIndex]);
+            slider.value = String(stepIndex);
+          } else {
+            playing = false;
+          }
+        }
+        renderFrame(Math.min(1, (now - lastStepAt) / STEP_DURATION_MS));
+      }
+
+      rafHandle = requestAnimationFrame(tick);
+    }
+    rafHandle = requestAnimationFrame(tick);
+
+    loadN(100);
+  </script>
+</body>
+</html>

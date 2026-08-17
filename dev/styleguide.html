@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Styleguide — RETRO PARADOX ARCADE</title>
+  <link rel="stylesheet" href="../styles/reset.css">
+  <link rel="stylesheet" href="../styles/palette.css">
+  <link rel="stylesheet" href="../styles/pixel-ui.css">
+  <style>
+    body {
+      background: var(--c-bg-deep);
+      color: var(--c-gray-light);
+      font-family: var(--font-mono);
+      padding: 24px;
+    }
+
+    h1 {
+      color: var(--c-white);
+      font-size: 18px;
+      margin-bottom: 24px;
+    }
+
+    section {
+      margin-bottom: 40px;
+    }
+
+    h2 {
+      color: var(--c-white);
+      font-size: 14px;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+      border-bottom: 2px solid var(--c-gray-dark);
+      padding-bottom: 6px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+    }
+
+    .swatch {
+      box-shadow: 0 0 0 2px var(--c-black);
+    }
+
+    .swatch__color {
+      height: 40px;
+    }
+
+    .swatch__label {
+      background: var(--c-bg-panel);
+      padding: 4px 6px;
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    .swatch__name {
+      color: var(--c-white);
+      display: block;
+    }
+
+    .swatch__hex {
+      color: var(--c-gray-mid);
+    }
+
+    .group {
+      min-width: 160px;
+    }
+
+    .group__label {
+      font-size: 10px;
+      color: var(--c-gray-mid);
+      margin-bottom: 6px;
+    }
+
+    .dither-box {
+      width: 96px;
+      height: 64px;
+      box-shadow: 0 0 0 2px var(--c-black);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--c-white);
+      padding-bottom: 4px;
+    }
+
+    .dither-box span {
+      background: var(--c-bg-deep);
+      padding: 1px 4px;
+    }
+
+    canvas#gfx-demo {
+      image-rendering: pixelated;
+      box-shadow: 0 0 0 2px var(--c-black);
+    }
+
+    .contrast-cell {
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .contrast-fail {
+      opacity: 0.4;
+    }
+  </style>
+</head>
+<body>
+  <h1>RETRO PARADOX ARCADE — Styleguide</h1>
+
+  <section id="section-palette">
+    <h2>1. Палитра (32 цвета)</h2>
+    <div id="palette-swatches" class="swatches"></div>
+  </section>
+
+  <section id="section-buttons">
+    <h2>2. Кнопки</h2>
+    <div class="row">
+      <div class="group">
+        <div class="group__label">default</div>
+        <div id="btn-default" class="row"></div>
+      </div>
+      <div class="group">
+        <div class="group__label">primary</div>
+        <div id="btn-primary" class="row"></div>
+      </div>
+      <div class="group">
+        <div class="group__label">danger</div>
+        <div id="btn-danger" class="row"></div>
+      </div>
+      <div class="group">
+        <div class="group__label">disabled</div>
+        <div id="btn-disabled" class="row"></div>
+      </div>
+      <div class="group">
+        <div class="group__label">hotkey (нажмите S)</div>
+        <div id="btn-hotkey" class="row"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="section-slider">
+    <h2>3. Слайдер</h2>
+    <div class="row">
+      <div class="group" style="min-width:220px" id="slider-normal"></div>
+      <div class="group" style="min-width:220px" id="slider-disabled"></div>
+    </div>
+  </section>
+
+  <section id="section-select">
+    <h2>4. Селект</h2>
+    <div class="row">
+      <div class="group" id="select-normal"></div>
+      <div class="group" id="select-disabled"></div>
+    </div>
+  </section>
+
+  <section id="section-check">
+    <h2>5. Чекбокс и радио</h2>
+    <div class="row">
+      <div class="group" id="toggle-normal"></div>
+      <div class="group">
+        <div class="group__label">радио-группа</div>
+        <label class="pixel-radio">
+          <input type="radio" name="demo-radio" checked>
+          <span class="box"></span>
+          Вариант A
+        </label>
+        <label class="pixel-radio">
+          <input type="radio" name="demo-radio">
+          <span class="box"></span>
+          Вариант B
+        </label>
+      </div>
+      <div class="group" id="checklist-normal"></div>
+    </div>
+  </section>
+
+  <section id="section-field">
+    <h2>6. Текстовые поля</h2>
+    <div class="row">
+      <div class="group" style="min-width:220px" id="seed-normal"></div>
+      <div class="group" id="number-normal"></div>
+    </div>
+  </section>
+
+  <section id="section-panel">
+    <h2>7. Панель</h2>
+    <div class="row">
+      <div id="panel-demo" style="width:220px"></div>
+      <div id="panel-hi-demo" style="width:220px"></div>
+    </div>
+  </section>
+
+  <section id="section-table">
+    <h2>8. Таблица</h2>
+    <table class="pixel-table">
+      <thead>
+        <tr>
+          <th class="sorted-desc">Место</th>
+          <th>Стратегия</th>
+          <th>Очки</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="rank-1">1</td><td>TIT-FOR-TAT</td><td>2431</td></tr>
+        <tr><td class="rank-2">2</td><td>GRADUAL</td><td>2398</td></tr>
+        <tr><td class="rank-3">3</td><td>PAVLOV</td><td>2310</td></tr>
+        <tr><td>4</td><td>GTFT</td><td>2277</td></tr>
+        <tr><td>5</td><td>ALLD</td><td>2011</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="section-tabs">
+    <h2>9. Вкладки</h2>
+    <div class="pixel-tabs" id="tabs-demo">
+      <button class="pixel-tab active" data-tab="a">Один прогон</button>
+      <button class="pixel-tab" data-tab="b">Монте-Карло</button>
+      <button class="pixel-tab" data-tab="c">Дуэль</button>
+    </div>
+  </section>
+
+  <section id="section-dither">
+    <h2>10. Дизеринговые паттерны</h2>
+    <div class="row">
+      <div class="dither-box dither-12"><span>12.5%</span></div>
+      <div class="dither-box dither-25"><span>25%</span></div>
+      <div class="dither-box dither-50"><span>50%</span></div>
+      <div class="dither-box dither-75"><span>75%</span></div>
+    </div>
+  </section>
+
+  <section id="section-gfx">
+    <h2>11. Примитивы gfx/draw.js (canvas)</h2>
+    <canvas id="gfx-demo" width="320" height="90"></canvas>
+  </section>
+
+  <section id="section-font">
+    <h2>12. Растровый шрифт (gfx/draw.js: text())</h2>
+    <canvas id="font-demo" width="320" height="90"></canvas>
+    <p class="group__label" style="margin-top:6px">Полная витрина всех 134 глифов — <a href="font-preview.html" style="color:var(--c-cyan)">font-preview.html</a></p>
+  </section>
+
+  <section id="section-contrast">
+    <h2>13. Контраст текста (WCAG AA ≥ 4.5:1), см. §3.3</h2>
+    <table class="pixel-table" id="contrast-table"></table>
+  </section>
+
+  <script type="module">
+    import { PALETTE, C, hex } from '../src/gfx/palette.js';
+    import { createSlider, createSelect, createToggle, createButton, createSeedInput, createCheckList, createNumberField } from '../src/ui/controls.js';
+    import { createPanel } from '../src/ui/panel.js';
+    import { rect, rectOutline, frame, hline, vline, dither, progressBar, scanlines, text } from '../src/gfx/draw.js';
+    import { initFont } from '../src/gfx/bitmap-font.js';
+
+    initFont();
+
+    // 1. Палитра
+    const swatchesEl = document.getElementById('palette-swatches');
+    for (const [name, index] of Object.entries(C)) {
+      const el = document.createElement('div');
+      el.className = 'swatch';
+      el.innerHTML = `
+        <div class="swatch__color" style="background:${PALETTE[index]}"></div>
+        <div class="swatch__label">
+          <span class="swatch__name">${index}. ${name}</span>
+          <span class="swatch__hex">${PALETTE[index]}</span>
+        </div>`;
+      swatchesEl.appendChild(el);
+    }
+
+    // 2. Кнопки
+    createButton(document.getElementById('btn-default'), { label: 'ОБЫЧНАЯ' });
+    createButton(document.getElementById('btn-primary'), { label: 'СТАРТ', variant: 'primary' });
+    createButton(document.getElementById('btn-danger'), { label: 'СБРОС', variant: 'danger' });
+    const disabledBtn = createButton(document.getElementById('btn-disabled'), { label: 'НЕДОСТУПНО' });
+    disabledBtn.setDisabled(true);
+    createButton(document.getElementById('btn-hotkey'), { label: 'ШАГ', hotkey: 's', onClick: () => console.log('[styleguide] hotkey S нажата') });
+
+    // 3. Слайдер
+    createSlider(document.getElementById('slider-normal'), {
+      label: 'Скорость', min: 1, max: 8, step: 1, value: 4, format: (v) => `×${v}`,
+      onChange: (v) => console.log('[styleguide] slider =', v),
+    });
+    const disabledSlider = createSlider(document.getElementById('slider-disabled'), { label: 'Недоступно', min: 0, max: 10, value: 3 });
+    disabledSlider.setDisabled(true);
+
+    // 4. Селект
+    createSelect(document.getElementById('select-normal'), {
+      label: 'Стратегия',
+      options: [{ value: 'naive', label: 'Наивная' }, { value: 'cycle', label: 'Циклическая' }],
+      value: 'cycle',
+      onChange: (v) => console.log('[styleguide] select =', v),
+    });
+    const disabledSelect = createSelect(document.getElementById('select-disabled'), {
+      label: 'Недоступно', options: ['a', 'b'], value: 'a',
+    });
+    disabledSelect.setDisabled(true);
+
+    // 5. Чекбокс / список
+    createToggle(document.getElementById('toggle-normal'), {
+      label: 'Показать циклы', value: true, onChange: (v) => console.log('[styleguide] toggle =', v),
+    });
+    createCheckList(document.getElementById('checklist-normal'), {
+      items: [{ id: 'sound', label: 'Звук' }, { id: 'crt', label: 'CRT-эффект' }],
+      values: { sound: false, crt: false },
+      onChange: (v) => console.log('[styleguide] checklist =', v),
+    });
+
+    // 6. Поля
+    createSeedInput(document.getElementById('seed-normal'), {
+      value: '424242', onRandomize: () => String(Math.floor(Math.random() * 1e6)),
+      onChange: (v) => console.log('[styleguide] seed =', v),
+    });
+    createNumberField(document.getElementById('number-normal'), {
+      label: 'K', min: 1, max: 100, value: 50, onChange: (v) => console.log('[styleguide] number =', v),
+    });
+
+    // 7. Панели
+    const p1 = createPanel(document.getElementById('panel-demo'), { title: 'HUD' });
+    p1.body.innerHTML = '<span class="control-label">Обычная панель с фаской</span>';
+    const p2 = createPanel(document.getElementById('panel-hi-demo'), { title: 'HUD активный', hi: true });
+    p2.body.innerHTML = '<span class="control-label">Активная (bg-panel-hi)</span>';
+
+    // 9. Вкладки
+    const tabsEl = document.getElementById('tabs-demo');
+    tabsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pixel-tab');
+      if (!btn) return;
+      tabsEl.querySelectorAll('.pixel-tab').forEach((t) => t.classList.remove('active'));
+      btn.classList.add('active');
+    });
+
+    // 11. gfx/draw.js
+    const canvas = document.getElementById('gfx-demo');
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    rect(ctx, 0, 0, 320, 90, C.BG_DARK);
+    frame(ctx, 8, 8, 60, 30, { light: C.BG_PANEL_HI, dark: C.GRAY_DARK, fill: C.BG_PANEL });
+    rectOutline(ctx, 76, 8, 40, 30, C.CYAN);
+    hline(ctx, 124, 20, 30, C.YELLOW);
+    vline(ctx, 160, 8, 30, C.YELLOW);
+    dither(ctx, 172, 8, 40, 30, C.BG_PANEL, C.CYAN_DARK, '50');
+    progressBar(ctx, 220, 14, 80, 12, 0.62, { fg: C.GREEN, bg: C.BG_PANEL, border: C.BLACK });
+    scanlines(ctx, 8, 48, 292, 34, C.BLACK);
+    frame(ctx, 8, 48, 292, 34, { light: C.BG_PANEL_HI, dark: C.GRAY_DARK, fill: C.BG_DARK });
+
+    // 12. Растровый шрифт
+    const fontCanvas = document.getElementById('font-demo');
+    const fontCtx = fontCanvas.getContext('2d');
+    fontCtx.imageSmoothingEnabled = false;
+    rect(fontCtx, 0, 0, 320, 90, C.BG_DARK);
+    text(fontCtx, 'RETRO PARADOX', 8, 6, { size: 'big', color: C.WHITE });
+    text(fontCtx, 'ВЕРОЯТНОСТЬ: 31.18%', 8, 40, { size: 'normal', color: C.YELLOW });
+    text(fontCtx, 'small kegl - АБВГДЕЁЖЗИЙ', 8, 56, { size: 'small', color: C.GRAY_LIGHT });
+    text(fontCtx, 'align: right', 312, 72, { size: 'small', color: C.CYAN, align: 'right' });
+
+    // 13. Контраст
+    const contrastRows = [
+      ['WHITE', C.WHITE], ['GRAY_LIGHT', C.GRAY_LIGHT], ['YELLOW', C.YELLOW],
+      ['GREEN_LIGHT', C.GREEN_LIGHT], ['GREEN', C.GREEN], ['RED_LIGHT', C.RED_LIGHT],
+      ['CYAN', C.CYAN], ['BLUE_LIGHT', C.BLUE_LIGHT], ['ORANGE', C.ORANGE], ['TAN', C.TAN],
+    ];
+    const contrastBgs = [['BG_DEEP', C.BG_DEEP], ['BG_DARK', C.BG_DARK], ['BG_PANEL', C.BG_PANEL], ['BG_PANEL_HI', C.BG_PANEL_HI]];
+    const table = document.getElementById('contrast-table');
+    const thead = document.createElement('thead');
+    thead.innerHTML = `<tr><th>Текст</th>${contrastBgs.map(([n]) => `<th>${n}</th>`).join('')}</tr>`;
+    table.appendChild(thead);
+    const tbody = document.createElement('tbody');
+    for (const [name, idx] of contrastRows) {
+      const tr = document.createElement('tr');
+      let cells = `<td>${name}</td>`;
+      for (const [, bgIdx] of contrastBgs) {
+        cells += `<td class="contrast-cell" style="background:${hex(bgIdx)};color:${hex(idx)}">Aa 100%</td>`;
+      }
+      tr.innerHTML = cells;
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+  </script>
+</body>
+</html>

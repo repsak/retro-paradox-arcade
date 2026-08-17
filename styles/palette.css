@@ -1,0 +1,37 @@
+:root {
+  --c-bg-deep: #0b0b13;
+  --c-bg-dark: #1a1a2e;
+  --c-bg-panel: #24243b;
+  --c-bg-panel-hi: #35355a;
+  --c-gray-dark: #4a4a6a;
+  --c-gray-mid: #7a7a99;
+  --c-gray-light: #b8b8cf;
+  --c-white: #f4f4f8;
+  --c-red-dark: #7a1028;
+  --c-red: #d02c3f;
+  --c-red-light: #ff6b6b;
+  --c-orange: #f08030;
+  --c-yellow-dark: #b08000;
+  --c-yellow: #ffd83d;
+  --c-green-dark: #1a6b2a;
+  --c-green: #3ec24f;
+  --c-green-light: #8ef07a;
+  --c-cyan-dark: #1a6b7a;
+  --c-cyan: #3ec2d8;
+  --c-blue-dark: #1a3a8a;
+  --c-blue: #3a6bd8;
+  --c-blue-light: #7ab8ff;
+  --c-purple-dark: #4a1a7a;
+  --c-purple: #9b4ad8;
+  --c-pink: #f078c8;
+  --c-brown-dark: #5a3a1a;
+  --c-brown: #9b6b3a;
+  --c-tan: #d8b088;
+  --c-olive: #6b7a1a;
+  --c-teal: #2a9b8a;
+  --c-magenta: #d83a9b;
+  --c-black: #000000;
+
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono',
+    Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+}

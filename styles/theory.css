@@ -1,0 +1,415 @@
+/* Раздел «Теория» (docs/stages/STAGE_21.md). Единственное место в проекте,
+   где текст идёт обычным регистром и line-height 1.6: это длинные тексты,
+   и читаемость здесь важнее пиксельного стиля. Пиксельными остаются только
+   рамки панелей, кнопки и оглавление. */
+
+.theory-screen {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  width: 100%;
+  max-height: 82vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* ---------- Оглавление ---------- */
+
+.theory-toc {
+  position: sticky;
+  top: 0;
+  flex: 0 0 220px;
+  max-width: 220px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--c-bg-panel);
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-bg-panel-hi),
+    inset -2px -2px 0 0 var(--c-gray-dark),
+    0 0 0 2px var(--c-black);
+  padding: 12px;
+  align-self: flex-start;
+}
+
+.theory-toc__section-title {
+  color: var(--c-white);
+  letter-spacing: 0.05em;
+  margin: 12px 0 6px;
+}
+
+.theory-toc__section-title:first-child {
+  margin-top: 0;
+}
+
+.theory-toc__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.theory-toc__link {
+  display: block;
+  padding: 3px 6px;
+  color: var(--c-gray-mid);
+  text-decoration: none;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+}
+
+.theory-toc__link:hover {
+  color: var(--c-gray-light);
+}
+
+.theory-toc__link.active {
+  color: var(--c-yellow);
+  border-left-color: var(--c-yellow);
+  background: var(--c-bg-dark);
+}
+
+.theory-toc__select {
+  display: none;
+}
+
+/* ---------- Контент ---------- */
+
+.theory-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.theory-block {
+  background: var(--c-bg-panel);
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-bg-panel-hi),
+    inset -2px -2px 0 0 var(--c-gray-dark),
+    0 0 0 2px var(--c-black);
+  padding: 20px 24px;
+  font-family: var(--font-mono);
+  color: var(--c-gray-light);
+  line-height: 1.6;
+}
+
+.theory-block__progress {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--c-gray-mid);
+  margin-bottom: 6px;
+}
+
+.theory-block__title {
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--c-white);
+  margin-bottom: 12px;
+}
+
+.theory-block__body {
+  max-width: 68ch;
+}
+
+.theory-block__para {
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.theory-block__para:last-child {
+  margin-bottom: 0;
+}
+
+.theory-block__formula-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0;
+  padding: 12px 0;
+}
+
+.theory-block__mono-output {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--c-cyan);
+  background: var(--c-bg-dark);
+  box-shadow: 0 0 0 2px var(--c-black);
+  padding: 10px 14px;
+  margin: 12px 0;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.theory-block__canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  box-shadow: 0 0 0 2px var(--c-black);
+  margin: 12px auto 4px;
+  max-width: 100%;
+}
+
+.theory-block__caption {
+  font-size: 12px;
+  color: var(--c-gray-mid);
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.theory-matrix {
+  display: flex;
+  justify-content: center;
+  margin: 16px 0;
+}
+
+.theory-matrix__table {
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 16px;
+}
+
+.theory-matrix__cell {
+  border: 2px solid var(--c-gray-dark);
+  padding: 10px 24px;
+  text-align: center;
+  color: var(--c-yellow);
+}
+
+.theory-matrix__cell--hi {
+  background: var(--c-bg-dark);
+  color: var(--c-white);
+  box-shadow: inset 0 0 0 2px var(--c-cyan);
+}
+
+.theory-block__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.theory-block__fields .control {
+  flex: 1 1 140px;
+  margin-bottom: 6px;
+}
+
+.theory-pairs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.theory-pairs-table__row {
+  cursor: pointer;
+}
+
+.theory-pairs-table__row td {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--c-gray-dark);
+}
+
+.theory-pairs-table__row:hover td {
+  background: var(--c-bg-dark);
+  color: var(--c-white);
+}
+
+.theory-block__controls {
+  background: var(--c-bg-dark);
+  box-shadow: 0 0 0 2px var(--c-black);
+  padding: 12px 16px;
+  margin: 16px 0;
+}
+
+.theory-block__controls-title {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--c-gray-mid);
+  margin-bottom: 8px;
+}
+
+.theory-block__result {
+  font-size: 14px;
+  color: var(--c-yellow);
+  margin-top: 8px;
+}
+
+.theory-block__note {
+  display: flex;
+  gap: 8px;
+  background: var(--c-yellow-dark);
+  color: var(--c-black);
+  padding: 10px 14px;
+  margin: 16px 0;
+  font-size: 13px;
+  box-shadow: 0 0 0 2px var(--c-black);
+}
+
+.theory-block__note::before {
+  content: '⚠';
+  flex: 0 0 auto;
+}
+
+.theory-block__note[hidden] {
+  display: none;
+}
+
+.theory-block__footer {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.theory-block__footer .pixel-btn {
+  font-size: 11px;
+}
+
+.theory-block__footer-spacer {
+  flex: 1;
+}
+
+/* ---------- Формулы (thf-*) ---------- */
+
+.thf-formula {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  color: var(--c-white);
+}
+
+.thf-frac,
+.thf-sum,
+.thf-sqrt,
+.thf-pow,
+.thf-sub,
+.thf-op,
+.thf-txt,
+.thf-num,
+.thf-paren {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.thf-frac {
+  flex-direction: column;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.thf-frac__num,
+.thf-frac__den {
+  padding: 1px 4px;
+}
+
+.thf-frac__num {
+  border-bottom: 2px solid currentColor;
+}
+
+.thf-sum {
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.thf-sum__core {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  justify-items: center;
+  line-height: 1.1;
+}
+
+.thf-sum__limit {
+  font-size: 0.55em;
+}
+
+.thf-sum__symbol {
+  font-size: 1.6em;
+  line-height: 1;
+}
+
+.thf-sum__body {
+  padding-left: 2px;
+}
+
+.thf-pow__exp,
+.thf-sub__idx {
+  font-size: 0.62em;
+}
+
+.thf-pow__exp {
+  vertical-align: super;
+}
+
+.thf-sub__idx {
+  vertical-align: sub;
+}
+
+.thf-sqrt {
+  padding: 0 2px;
+}
+
+.thf-sqrt__sign {
+  font-size: 1.1em;
+  transform: scaleY(1.3);
+  margin-right: 1px;
+}
+
+.thf-sqrt__body {
+  border-top: 2px solid currentColor;
+  padding: 0 3px;
+}
+
+.thf-paren__side {
+  font-size: 1.3em;
+  display: inline-block;
+  transform-origin: center;
+}
+
+.thf-paren__body {
+  padding: 0 3px;
+}
+
+.thf-op {
+  padding: 0 2px;
+  color: var(--c-cyan);
+}
+
+.thf-txt {
+  padding: 0 3px;
+}
+
+.thf-num {
+  color: var(--c-yellow);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Автомат-переходы (STAGE_20, если используется здесь) не требуются ---------- */
+
+@media (max-width: 640px) {
+  .theory-screen {
+    flex-direction: column;
+  }
+
+  .theory-toc {
+    display: none;
+  }
+
+  .theory-toc__select {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    width: 100%;
+  }
+
+  .theory-block {
+    padding: 16px;
+  }
+
+  .thf-formula {
+    font-size: 16px;
+    flex-wrap: wrap;
+  }
+}

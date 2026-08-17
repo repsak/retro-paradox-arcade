@@ -1,0 +1,72 @@
+:root {
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-bg-deep);
+  color: var(--c-gray-light);
+  font-family: var(--font-mono);
+  /* Защита от горизонтального скролла СТРАНИЦЫ на узких экранах (STAGE_22,
+     NFR-07) — широкие внутренние виджеты (тепловая карта, таблицы) скроллятся
+     каждый внутри своего контейнера, см. .gametheory-*__*-wrap в screens.css. */
+  overflow-x: hidden;
+}
+
+#app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: var(--c-bg-panel);
+  box-shadow: 0 0 0 2px var(--c-black);
+}
+
+#app-header h1 {
+  font-size: 16px;
+  letter-spacing: 1px;
+  color: var(--c-white);
+}
+
+#nav {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#settings {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#app {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: hidden;
+}
+
+#app canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+#app-footer {
+  padding: 8px 16px;
+  font-size: 12px;
+  color: var(--c-gray-mid);
+  text-align: center;
+  background: var(--c-bg-panel);
+  box-shadow: 0 0 0 2px var(--c-black);
+}
+
+#app-footer code {
+  color: var(--c-gray-light);
+}

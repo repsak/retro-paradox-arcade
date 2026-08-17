@@ -1,0 +1,452 @@
+/* 8-бит DOM-хром. См. docs/02_art_style_8bit.md §6.
+   Запрещено: border-radius, blur в тенях, плавные градиенты, transition. */
+
+.pixel-panel {
+  background: var(--c-bg-panel);
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-bg-panel-hi),
+    inset -2px -2px 0 0 var(--c-gray-dark),
+    0 0 0 2px var(--c-black);
+  padding: 12px;
+}
+
+.pixel-panel--hi {
+  background: var(--c-bg-panel-hi);
+}
+
+.pixel-panel__title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--c-white);
+  margin: 0 0 8px 0;
+}
+
+/* ---------- Кнопка ---------- */
+
+.pixel-btn {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--c-gray-light);
+  background: var(--c-bg-panel);
+  border: 0;
+  border-radius: 0;
+  padding: 8px 14px;
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-bg-panel-hi),
+    inset -2px -2px 0 0 var(--c-gray-dark),
+    0 0 0 2px var(--c-black);
+  cursor: pointer;
+}
+
+.pixel-btn:hover {
+  background: var(--c-bg-panel-hi);
+}
+
+.pixel-btn:active {
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-gray-dark),
+    inset -2px -2px 0 0 var(--c-bg-panel-hi),
+    0 0 0 2px var(--c-black);
+}
+
+.pixel-btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.pixel-btn--primary {
+  background: var(--c-green-dark);
+  color: var(--c-white);
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-green),
+    inset -2px -2px 0 0 var(--c-black),
+    0 0 0 2px var(--c-black);
+}
+
+.pixel-btn--primary:hover {
+  background: var(--c-green);
+  color: var(--c-black);
+}
+
+.pixel-btn--primary:active {
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-black),
+    inset -2px -2px 0 0 var(--c-green),
+    0 0 0 2px var(--c-black);
+}
+
+.pixel-btn--danger {
+  background: var(--c-red-dark);
+  color: var(--c-white);
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-red),
+    inset -2px -2px 0 0 var(--c-black),
+    0 0 0 2px var(--c-black);
+}
+
+.pixel-btn--danger:hover {
+  background: var(--c-red);
+  color: var(--c-white);
+}
+
+.pixel-btn--danger:active {
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-black),
+    inset -2px -2px 0 0 var(--c-red),
+    0 0 0 2px var(--c-black);
+}
+
+/* ---------- Слайдер ---------- */
+
+.pixel-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 12px;
+  background: var(--c-bg-panel);
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-black),
+    inset -2px -2px 0 0 var(--c-bg-panel-hi);
+  margin: 0;
+}
+
+.pixel-slider::-webkit-slider-runnable-track {
+  appearance: none;
+  height: 12px;
+  background: transparent;
+}
+
+.pixel-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 20px;
+  margin-top: -4px;
+  background: var(--c-blue);
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-blue-light),
+    inset -2px -2px 0 0 var(--c-blue-dark),
+    0 0 0 2px var(--c-black);
+  cursor: pointer;
+}
+
+.pixel-slider::-moz-range-track {
+  height: 12px;
+  background: transparent;
+  border: 0;
+}
+
+.pixel-slider::-moz-range-thumb {
+  width: 14px;
+  height: 20px;
+  border: 0;
+  border-radius: 0;
+  background: var(--c-blue);
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-blue-light),
+    inset -2px -2px 0 0 var(--c-blue-dark),
+    0 0 0 2px var(--c-black);
+  cursor: pointer;
+}
+
+/* ---------- Селект ---------- */
+
+.pixel-select-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.pixel-select {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-gray-light);
+  background: var(--c-bg-panel);
+  border: 0;
+  border-radius: 0;
+  padding: 8px 28px 8px 10px;
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-black),
+    inset -2px -2px 0 0 var(--c-bg-panel-hi),
+    0 0 0 2px var(--c-black);
+  cursor: pointer;
+}
+
+.pixel-select-wrap::after {
+  content: '▼';
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--c-gray-mid);
+  font-size: 10px;
+  pointer-events: none;
+}
+
+/* ---------- Чекбокс / радио ---------- */
+
+.pixel-check,
+.pixel-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-gray-light);
+}
+
+.pixel-check input,
+.pixel-radio input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pixel-check .box,
+.pixel-radio .box {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  background: var(--c-bg-panel);
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-black),
+    inset -2px -2px 0 0 var(--c-bg-panel-hi),
+    0 0 0 2px var(--c-black);
+  position: relative;
+}
+
+.pixel-radio .box {
+  border-radius: 0; /* квадратная «радио»-кнопка — стиль 8-бит, скруглений нет */
+}
+
+.pixel-check input:checked ~ .box::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  right: 3px;
+  bottom: 3px;
+  background: var(--c-green);
+}
+
+.pixel-radio input:checked ~ .box::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  background: var(--c-cyan);
+}
+
+.pixel-check input:focus-visible ~ .box,
+.pixel-radio input:focus-visible ~ .box {
+  outline: 2px solid var(--c-yellow);
+  outline-offset: 2px;
+}
+
+/* ---------- Текстовое поле ---------- */
+
+.pixel-field {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-gray-light);
+  background: var(--c-bg-panel);
+  border: 0;
+  border-radius: 0;
+  padding: 8px 10px;
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-black),
+    inset -2px -2px 0 0 var(--c-bg-panel-hi),
+    0 0 0 2px var(--c-black);
+}
+
+.pixel-field::placeholder {
+  color: var(--c-gray-mid);
+}
+
+/* ---------- Таблица ---------- */
+
+.pixel-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-gray-light);
+}
+
+.pixel-table th,
+.pixel-table td {
+  border-bottom: 2px solid var(--c-gray-dark);
+  padding: 6px 10px;
+  text-align: left;
+}
+
+.pixel-table th {
+  color: var(--c-white);
+  cursor: pointer;
+  user-select: none;
+}
+
+.pixel-table th.sorted-asc::after {
+  content: ' ▲';
+}
+
+.pixel-table th.sorted-desc::after {
+  content: ' ▼';
+}
+
+.pixel-table tbody tr:nth-child(odd) {
+  background: var(--c-bg-panel);
+}
+
+.pixel-table tbody tr:nth-child(even) {
+  background: var(--c-bg-dark);
+}
+
+.pixel-table .rank-1 {
+  color: var(--c-yellow);
+}
+
+.pixel-table .rank-2 {
+  color: var(--c-gray-light);
+}
+
+.pixel-table .rank-3 {
+  color: var(--c-brown);
+}
+
+/* ---------- Вкладки ---------- */
+
+.pixel-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.pixel-tab {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-gray-mid);
+  background: var(--c-bg-dark);
+  border: 0;
+  border-radius: 0;
+  padding: 8px 14px;
+  box-shadow: 0 0 0 2px var(--c-black);
+  cursor: pointer;
+}
+
+.pixel-tab.active {
+  background: var(--c-bg-panel);
+  color: var(--c-white);
+  box-shadow:
+    inset 2px 2px 0 0 var(--c-bg-panel-hi),
+    0 0 0 2px var(--c-black);
+}
+
+/* ---------- Компоновка контролов (ui/controls.js) ---------- */
+
+.control {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 12px;
+}
+
+.control--slider {
+  grid-template-columns: 1fr 2fr auto;
+}
+
+.control--select,
+.control--number {
+  grid-template-columns: 1fr auto;
+}
+
+.control--seed {
+  grid-template-columns: auto 1fr auto;
+}
+
+.control--checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.control-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-gray-light);
+}
+
+.control-value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--c-yellow);
+  text-align: right;
+  min-width: 3ch;
+}
+
+/* ---------- Дизеринговые фоны ---------- */
+
+.dither-12,
+.dither-25,
+.dither-50,
+.dither-75 {
+  --dither-a: var(--c-bg-panel);
+  --dither-b: var(--c-bg-dark);
+  background-size: 4px 4px;
+}
+
+.dither-12 {
+  background-image: repeating-conic-gradient(var(--dither-a) 0% 87.5%, var(--dither-b) 0% 100%);
+}
+
+.dither-25 {
+  background-image: repeating-conic-gradient(var(--dither-a) 0% 75%, var(--dither-b) 0% 100%);
+}
+
+.dither-50 {
+  background-image: repeating-conic-gradient(var(--dither-a) 0% 50%, var(--dither-b) 0% 100%);
+}
+
+.dither-75 {
+  background-image: repeating-conic-gradient(var(--dither-a) 0% 25%, var(--dither-b) 0% 100%);
+}
+
+/* ---------- Фокус ---------- */
+
+.focus-ring:focus-visible,
+.pixel-btn:focus-visible,
+.pixel-select:focus-visible,
+.pixel-field:focus-visible,
+.pixel-slider:focus-visible,
+.pixel-tab:focus-visible {
+  outline: 2px solid var(--c-yellow);
+  outline-offset: 2px;
+}
+
+/* ---------- Доступность ---------- */
+
+/* Текстовая альтернатива canvas-анимаций для скринридеров (STAGE_22, NFR-09):
+   визуально скрыт, но остаётся в потоке доступности (в отличие от display:none). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
